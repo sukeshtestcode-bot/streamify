@@ -68,26 +68,12 @@ const AIAssistantScreen = ({
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-5">
-      <div className="p-4 sm:p-5 rounded-3xl bg-[#0D1326] border border-violet-500/40 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-blue-600/30 to-violet-600/30 border border-violet-400/40 flex items-center justify-center">
-            <SvgIcon name="sparkles" className="w-5 h-5 text-violet-300" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2 flex-wrap">
-              <h2 className="text-base sm:text-lg font-extrabold text-white">
-                Streamify AI Discovery Assistant
-              </h2>
-              <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-[10px] font-extrabold uppercase text-emerald-300">
-                Grounded Catalog &amp; US Availability
-              </span>
-            </div>
-            <p className="text-xs text-slate-400 mt-0.5">
-              Understands genres, runtime, language, ratings, and your active subscriptions—never invents unverified links.
-            </p>
-          </div>
-        </div>
+    <div className="max-w-4xl mx-auto space-y-5 px-4 sm:px-6 py-6">
+      <div className="pb-2 border-b border-zinc-800">
+        <h2 className="text-lg font-semibold text-white">Streamify AI</h2>
+        <p className="text-sm text-zinc-500 mt-0.5">Ask for movies or shows — every result is grounded in your verified US catalog.</p>
+      </div>
+      <div className="flex justify-end">
         <button
           type="button"
           onClick={() => {
@@ -102,7 +88,7 @@ const AIAssistantScreen = ({
               },
             ]);
           }}
-          className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#060913] hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 cursor-pointer"
+          className="h-9 px-3.5 rounded bg-zinc-800 hover:bg-zinc-700 text-xs text-zinc-300 cursor-pointer"
         >
           New Session
         </button>
@@ -114,7 +100,7 @@ const AIAssistantScreen = ({
             key={prompt}
             type="button"
             onClick={() => handleSendAiPrompt(prompt)}
-            className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[#0D1326] hover:bg-violet-600/20 border border-slate-800 hover:border-violet-500/40 text-xs text-slate-200 cursor-pointer"
+            className="min-h-[40px] px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs text-zinc-300 cursor-pointer"
           >
             {prompt}
           </button>
@@ -127,8 +113,8 @@ const AIAssistantScreen = ({
             key={msg.id}
             className={`p-4 sm:p-5 rounded-2xl border space-y-3 ${
               msg.role === 'user'
-                ? 'bg-blue-600/20 border-blue-500/40 ml-6 sm:ml-14'
-                : 'bg-[#0D1326] border-slate-800 mr-2 sm:mr-10'
+                ? 'bg-zinc-800 border-zinc-700 ml-6 sm:ml-14'
+                : 'bg-zinc-900 border-zinc-800 mr-2 sm:mr-10'
             }`}
           >
             <div className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
@@ -265,7 +251,7 @@ const AIAssistantScreen = ({
         ))}
 
         {aiThinking && (
-          <div className="p-4 rounded-2xl bg-[#0D1326] border border-violet-500/35 text-xs text-violet-300">
+          <div className="p-4 rounded-2xl bg-zinc-900 border border-zinc-700 text-xs text-zinc-400">
             Searching authorized catalog and verifying US streaming availability...
           </div>
         )}
@@ -284,12 +270,12 @@ const AIAssistantScreen = ({
           onChange={(e) => setAiInput(e.target.value)}
           placeholder="Ask Streamify AI (e.g., 'Find me a thriller on Netflix' or 'Telugu movies rated above 7')..."
           aria-label="Ask Streamify AI"
-          className="flex-1 min-h-[44px] rounded-2xl bg-[#0D1326] border border-slate-800 focus:border-violet-500 px-4 py-3.5 text-xs sm:text-sm text-white outline-none"
+          className="flex-1 h-11 rounded bg-zinc-900 border border-zinc-700 focus:border-zinc-500 px-4 text-sm text-white outline-none"
         />
         <button
           type="submit"
           disabled={!aiInput.trim()}
-          className="min-h-[44px] px-5 py-3.5 rounded-2xl bg-gradient-to-r from-blue-600 to-violet-600 hover:from-blue-500 hover:to-violet-500 disabled:opacity-50 text-xs font-bold text-white cursor-pointer flex items-center gap-1.5"
+          className="h-11 px-5 rounded bg-[#e50914] hover:bg-red-600 disabled:opacity-50 text-sm font-medium text-white cursor-pointer flex items-center gap-1.5"
         >
           <SvgIcon name="send" className="w-4 h-4" />
           <span className="hidden sm:inline">Ask AI</span>

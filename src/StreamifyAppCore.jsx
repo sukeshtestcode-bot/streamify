@@ -592,7 +592,7 @@ function StreamifyAppCore() {
         paddingTop: 'env(safe-area-inset-top, 0px)',
         paddingBottom: 'env(safe-area-inset-bottom, 0px)',
       }}
-      className="min-h-screen bg-[#060913] text-slate-100 flex flex-col lg:flex-row overflow-x-hidden font-sans"
+      className="min-h-screen bg-[#0a0a0a] text-slate-100 flex flex-col lg:flex-row overflow-x-hidden font-sans"
     >
       {/* WCAG 2.1 AA Skip-to-Content Link */}
       <a
@@ -612,18 +612,16 @@ function StreamifyAppCore() {
       />
 
       {/* Main Content Shell */}
-      <div className="flex-1 lg:pl-64 flex flex-col min-w-0 pb-24 lg:pb-10">
+      <div className="flex-1 lg:pl-56 flex flex-col min-w-0 pb-24 lg:pb-10">
         <Header
           profileInfo={profileInfo}
           subscribedProviders={subscribedProviders}
-          onOpenLaunchHub={() => setIsLaunchHubOpen(true)}
           onGoSearch={() => setActiveTab('SEARCH')}
-          onGoAi={() => setActiveTab('AI ASSISTANT')}
           onGoProfile={() => setActiveTab('PROFILE')}
         />
 
         {/* Active Screen Viewport */}
-        <main id="streamify-main-content" className="flex-1 px-4 sm:px-8 pt-6 max-w-7xl w-full mx-auto">
+        <main id="streamify-main-content" className="flex-1 pt-0 max-w-screen-xl w-full mx-auto">
           {activeTab === 'HOME' && (
             <HomeScreen
               availabilityMap={availabilityMap}

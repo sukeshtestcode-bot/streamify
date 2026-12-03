@@ -123,7 +123,7 @@ const SearchScreen = ({
     searchMySubsOnly;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 px-4 sm:px-6 py-6">
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
           <SvgIcon name="search" className="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2" />

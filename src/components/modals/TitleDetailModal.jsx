@@ -1,10 +1,10 @@
-import { AVAILABILITY_TTL_MS, LANGUAGE_LABELS } from '../../constants/index.js';
+import { LANGUAGE_LABELS } from '../../constants/index.js';
 import { PROVIDER_BY_ID } from '../../data/providerDirectory.js';
 import { formatPriceCents } from '../../utils/format.js';
+import { backdropUrl, posterUrl } from '../../services/dataSources.js';
+import { AVAILABILITY_TTL_MS } from '../../constants/index.js';
 import { useEscapeKey } from '../../hooks/useEscapeKey.js';
 import SvgIcon from '../common/SvgIcon.jsx';
-import PosterArtwork from '../common/PosterArtwork.jsx';
-import ProviderBadge from '../common/ProviderBadge.jsx';
 
 const TitleDetailModal = ({
   item,
@@ -22,261 +22,237 @@ const TitleDetailModal = ({
   onPlayDirect,
 }) => {
   useEscapeKey(Boolean(item), onClose);
-
   if (!item) return null;
 
-  const isStale =
-    availability?.verifiedAt && Date.now() - new Date(availability.verifiedAt).getTime() > AVAILABILITY_TTL_MS;
   const isWatched = watchlistEntry?.watch_status === 'completed';
+  const isStale = availability?.verifiedAt &&
+    Date.now() - new Date(availability.verifiedAt).getTime() > AVAILABILITY_TTL_MS;
+
+  const bgImg = item.backdropPath
+    ? backdropUrl(item.backdropPath, 'w1280')
+    : item.posterPath
+    ? posterUrl(item.posterPath, 'w780')
+    : null;
+
+  const offers = availability?.offers || [];
+  const subOffers = offers.filter((o) => o.access_type === 'subscription');
+  const mySubOffer = subOffers.find((o) => subscribedProviders.includes(o.provider_id));
+  const anySubOffer = subOffers[0];
+  const displayOffer = mySubOffer || anySubOffer;
+  const otherOffers = offers.filter((o) => o !== displayOffer);
 
   return (
     <div
-      data-testid="title-detail-modal"
       role="dialog"
       aria-modal="true"
       aria-label={item.title}
       onClick={onClose}
-      className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-md overflow-y-auto"
+      className="fixed inset-0 z-[9999] flex items-start justify-center p-0 sm:p-6 bg-black/75 overflow-y-auto"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-3xl rounded-3xl bg-[#0D1326] border border-slate-700/90 overflow-hidden shadow-2xl my-auto text-slate-100"
+        className="w-full sm:max-w-3xl bg-[#141414] sm:rounded-lg overflow-hidden shadow-2xl animate-fade-in relative"
       >
-        <div className="relative h-52 sm:h-64 w-full">
-          <PosterArtwork item={item} className="w-full h-full" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0D1326] via-[#0D1326]/55 to-black/30" />
+        {/* Backdrop */}
+        <div className="relative h-48 sm:h-72 overflow-hidden bg-zinc-900">
+          {bgImg ? (
+            <img src={bgImg} alt={item.title} className="w-full h-full object-cover" />
+          ) : (
+            <div
+              className="w-full h-full"
+              style={{ background: `linear-gradient(160deg, ${item.art?.c1 || '#141414'} 0%, ${item.art?.c2 || '#1f1f1f'} 100%)` }}
+            />
+          )}
+          <div className="absolute inset-0 bg-gradient-to-t from-[#141414] via-[#141414]/20 to-transparent" />
 
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close Title Details"
-            className="absolute top-4 right-4 min-h-[44px] min-w-[44px] rounded-full bg-black/75 hover:bg-black border border-white/20 text-white flex items-center justify-center cursor-pointer"
+            aria-label="Close"
+            className="absolute top-3 right-3 w-9 h-9 rounded-full bg-black/70 flex items-center justify-center text-white hover:bg-black cursor-pointer"
           >
             <SvgIcon name="x" className="w-4 h-4" />
           </button>
-
-          <div className="absolute bottom-4 left-5 right-5 sm:left-6 sm:right-6 flex flex-wrap items-end justify-between gap-3">
-            <div className="space-y-1">
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="px-2.5 py-0.5 rounded-md bg-blue-600/90 text-[10px] font-extrabold uppercase tracking-wider text-white">
-                  {item.source === 'tmdb_verified' ? 'TMDB Verified Record' : 'Streamify Catalog'}
-                </span>
-                <span className="px-2 py-0.5 rounded-md bg-black/60 border border-white/15 text-[10px] font-bold uppercase text-sky-300">
-                  {item.type === 'series' ? 'TV Series' : item.type === 'documentary' ? 'Documentary' : 'Movie'}
-                </span>
-              </div>
-              <h2 className="text-2xl sm:text-3xl font-black text-white">{item.title}</h2>
-              {item.tagline && <p className="text-xs italic text-sky-200/90">&ldquo;{item.tagline}&rdquo;</p>}
-            </div>
-
-            <div className="flex items-center gap-2 flex-wrap">
-              {(item.openLicenseStream || item.tmdbId) && onPlayDirect && (
-                <button
-                  type="button"
-                  onClick={() => onPlayDirect(item)}
-                  className={`inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 rounded-xl text-xs font-bold text-white cursor-pointer ${
-                    item.openLicenseStream
-                      ? 'bg-gradient-to-r from-emerald-600 to-sky-600 hover:from-emerald-500 hover:to-sky-500'
-                      : 'bg-gradient-to-r from-sky-600 to-violet-600 hover:from-sky-500 hover:to-violet-500'
-                  }`}
-                >
-                  <SvgIcon name="play" className="w-4 h-4 text-white" filled />
-                  <span>{item.openLicenseStream ? 'Play in Streamify' : '▶ Play Trailer'}</span>
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={() => onToggleWatchlist(item.id, item)}
-                aria-pressed={isSaved}
-                className={`inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 rounded-xl text-xs font-bold border cursor-pointer ${
-                  isSaved
-                    ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200'
-                    : 'bg-gradient-to-r from-blue-600 to-violet-600 border-sky-400/40 text-white'
-                }`}
-              >
-                <SvgIcon name={isSaved ? 'check' : 'plus'} className="w-4 h-4" />
-                <span>{isSaved ? 'Saved in My List' : 'Add to My List'}</span>
-              </button>
-
-              {isSaved && (
-                <button
-                  type="button"
-                  onClick={() => onToggleWatchStatus(item.id)}
-                  aria-pressed={isWatched}
-                  className={`inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2.5 rounded-xl text-xs font-bold border cursor-pointer ${
-                    isWatched
-                      ? 'bg-violet-500/25 border-violet-400 text-violet-200'
-                      : 'bg-slate-900 border-slate-700 text-slate-200'
-                  }`}
-                >
-                  <SvgIcon name="eye" className="w-3.5 h-3.5" />
-                  <span>{isWatched ? 'Watched ✓' : 'Mark Watched'}</span>
-                </button>
-              )}
-            </div>
-          </div>
         </div>
 
-        <div className="p-5 sm:p-6 space-y-5 max-h-[70vh] overflow-y-auto">
-          <div className="flex flex-wrap items-center gap-2.5 text-xs text-slate-300">
-            <span className="font-extrabold text-white">{item.releaseYear}</span>
-            <span>·</span>
-            <span>{item.durationLabel || `${item.runtimeMinutes} min`}</span>
-            <span>·</span>
-            <span className="inline-flex items-center gap-1 text-amber-300 font-bold">
-              <SvgIcon name="star" className="w-3.5 h-3.5 text-amber-400" filled />
-              <span>TMDB {Number(item.rating || 0).toFixed(1)}</span>
-            </span>
-            {item.imdbRating && (
-              <>
-                <span>·</span>
-                <span className="px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/35 text-[10px] font-bold text-amber-200">
-                  IMDb {item.imdbRating}
-                </span>
-              </>
+        {/* Body */}
+        <div className="px-5 sm:px-7 pb-7 -mt-4 space-y-5">
+          {/* Title row */}
+          <div>
+            <h2 className="text-2xl sm:text-3xl font-semibold text-white leading-tight">{item.title}</h2>
+            {item.tagline && (
+              <p className="text-sm text-zinc-400 mt-1 italic">{item.tagline}</p>
             )}
+          </div>
+
+          {/* Quick meta */}
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-zinc-400">
+            {item.releaseYear > 0 && <span>{item.releaseYear}</span>}
+            {item.durationLabel && <span>{item.durationLabel}</span>}
             {item.contentRating && (
-              <span className="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-[10px] font-bold text-slate-200">
+              <span className="border border-zinc-600 text-zinc-400 text-[11px] px-1.5 py-0.5 rounded-sm">
                 {item.contentRating}
               </span>
             )}
-            <span className="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-[10px] font-bold text-sky-300">
-              {LANGUAGE_LABELS[item.originalLanguage] || item.originalLanguage}
-            </span>
-            <span className="ml-auto font-mono text-[10px] text-slate-500">ID: {item.id}</span>
+            {item.rating > 0 && (
+              <span className="text-white font-medium">{item.rating.toFixed(1)} <span className="text-zinc-500 font-normal text-xs">/ 10</span></span>
+            )}
+            {item.originalLanguage && item.originalLanguage !== 'en' && (
+              <span>{LANGUAGE_LABELS[item.originalLanguage] || item.originalLanguage}</span>
+            )}
           </div>
 
-          <div className="flex flex-wrap gap-1.5">
-            {(item.genres || []).map((genre) => (
-              <span
-                key={genre}
-                className="px-2.5 py-1 rounded-lg bg-[#121A2F] border border-slate-800 text-[11px] font-bold text-slate-200"
+          {/* Primary actions */}
+          <div className="flex flex-wrap gap-2.5">
+            {(item.openLicenseStream || item.tmdbId) && onPlayDirect && (
+              <button
+                type="button"
+                onClick={() => onPlayDirect(item)}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded bg-white text-black text-sm font-semibold hover:bg-zinc-200 transition-colors cursor-pointer"
               >
-                {genre}
-              </span>
-            ))}
+                <SvgIcon name="play" className="w-4 h-4" filled />
+                {item.openLicenseStream ? 'Play' : 'Play Trailer'}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => onToggleWatchlist(item.id, item)}
+              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded text-sm font-medium border transition-colors cursor-pointer ${
+                isSaved
+                  ? 'bg-zinc-700 border-zinc-600 text-white'
+                  : 'bg-transparent border-zinc-500 text-white hover:border-white'
+              }`}
+            >
+              <SvgIcon name={isSaved ? 'check' : 'plus'} className="w-4 h-4" />
+              {isSaved ? 'In My List' : '+ My List'}
+            </button>
+            {isSaved && (
+              <button
+                type="button"
+                onClick={() => onToggleWatchStatus(item.id)}
+                className={`inline-flex items-center gap-2 px-4 py-2.5 rounded text-sm font-medium border transition-colors cursor-pointer ${
+                  isWatched
+                    ? 'bg-zinc-700 border-zinc-600 text-white'
+                    : 'bg-transparent border-zinc-600 text-zinc-300 hover:border-zinc-400'
+                }`}
+              >
+                <SvgIcon name="eye" className="w-4 h-4" />
+                {isWatched ? 'Watched' : 'Mark watched'}
+              </button>
+            )}
           </div>
 
-          <p className="text-sm text-slate-200 leading-relaxed">{item.synopsis}</p>
+          {/* Synopsis */}
+          <p className="text-sm text-zinc-300 leading-relaxed">{item.synopsis}</p>
 
-          {isSaved && collections.length > 0 && (
-            <div className="p-3.5 rounded-2xl bg-[#060913] border border-slate-800 flex flex-wrap items-center gap-2">
-              <span className="text-[11px] font-extrabold uppercase tracking-wider text-violet-300 mr-1">
-                Collections:
-              </span>
-              {collections.map((col) => {
-                const assigned = (watchlistEntry?.collection_ids || []).includes(col.id);
-                return (
-                  <button
-                    key={col.id}
-                    type="button"
-                    onClick={() => onToggleItemCollection(item.id, col.id)}
-                    className={`min-h-[36px] px-2.5 py-1 rounded-lg text-xs font-bold border cursor-pointer ${
-                      assigned
-                        ? 'bg-violet-600/30 border-violet-400 text-white'
-                        : 'bg-[#0D1326] border-slate-800 text-slate-400 hover:text-slate-200'
-                    }`}
-                  >
-                    {assigned ? '✓ ' : '+ '}
-                    {col.name}
-                  </button>
-                );
-              })}
+          {/* Genres */}
+          {(item.genres || []).length > 0 && (
+            <div className="flex flex-wrap gap-1.5">
+              {item.genres.map((g) => (
+                <span key={g} className="text-xs text-zinc-400 bg-zinc-800 px-2.5 py-1 rounded-sm">{g}</span>
+              ))}
             </div>
           )}
 
-          <div className="p-4 rounded-2xl bg-[#060913] border border-slate-800 space-y-2.5">
-            <h3 className="text-xs font-extrabold uppercase tracking-wider text-violet-300">Cast &amp; Crew</h3>
-            {Array.isArray(item.castAndCrew) && item.castAndCrew.length > 0 ? (
+          {/* Collections */}
+          {isSaved && collections.length > 0 && (
+            <div className="space-y-2">
+              <p className="text-xs font-medium text-zinc-400 uppercase tracking-wide">Collections</p>
               <div className="flex flex-wrap gap-2">
-                {item.castAndCrew.map((person, idx) => (
-                  <span
-                    key={`${person.name}-${idx}`}
-                    className="px-3 py-1.5 rounded-xl bg-[#0D1326] border border-slate-800 text-xs text-slate-200"
-                  >
-                    <strong className="font-bold text-white">{person.name}</strong>
-                    {person.role ? <span className="text-slate-400"> · {person.role}</span> : null}
+                {collections.map((col) => {
+                  const assigned = (watchlistEntry?.collection_ids || []).includes(col.id);
+                  return (
+                    <button
+                      key={col.id}
+                      type="button"
+                      onClick={() => onToggleItemCollection(item.id, col.id)}
+                      className={`text-xs px-2.5 py-1 rounded border cursor-pointer transition-colors ${
+                        assigned
+                          ? 'border-zinc-500 bg-zinc-700 text-white'
+                          : 'border-zinc-700 text-zinc-400 hover:border-zinc-500'
+                      }`}
+                    >
+                      {assigned ? '✓ ' : '+ '}{col.name}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* Cast */}
+          {(item.castAndCrew || []).length > 0 && (
+            <div className="space-y-2">
+              <p className="text-xs font-medium text-zinc-400 uppercase tracking-wide">Cast & Crew</p>
+              <div className="flex flex-wrap gap-y-1 gap-x-4 text-sm">
+                {item.castAndCrew.map((p, i) => (
+                  <span key={i} className="text-zinc-300">
+                    {p.name}
+                    {p.role && <span className="text-zinc-500"> · {p.role}</span>}
                   </span>
                 ))}
               </div>
-            ) : (
-              <p className="text-xs text-slate-400">Cast and crew credits not available for this record.</p>
-            )}
-          </div>
+            </div>
+          )}
 
-          <div className="p-4 rounded-2xl bg-[#060913] border border-slate-800 space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h3 className="text-xs font-extrabold uppercase tracking-wider text-sky-400">
-                  Where to Watch — United States (US)
-                </h3>
-                <p className="text-[11px] text-slate-400 mt-0.5">
-                  {availability?.verifiedAt
-                    ? `Verified ${new Date(availability.verifiedAt).toLocaleString()} · ${availability.dataSource}`
-                    : 'No verified US availability record stored for this title.'}
-                </p>
-              </div>
+          {/* Where to watch */}
+          <div className="space-y-3 pt-1 border-t border-zinc-800">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs font-medium text-zinc-400 uppercase tracking-wide">Where to Watch</p>
               <button
                 type="button"
                 onClick={() => onRefreshAvailability(item.id)}
-                className="min-h-[44px] px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-sky-300 cursor-pointer"
+                className="text-xs text-zinc-500 hover:text-zinc-300 cursor-pointer transition-colors"
               >
-                Re-Verify US Status
+                Refresh
               </button>
             </div>
 
-            {isStale && (
-              <div className="p-2.5 rounded-xl bg-amber-950/45 border border-amber-500/45 text-xs text-amber-200 flex items-center gap-2">
-                <SvgIcon name="clock" className="w-4 h-4 text-amber-400 flex-shrink-0" />
-                <span>
-                  <strong>Stale Availability Notice:</strong> Cached verification is older than 24 hours. Click Re-Verify US Status to refresh timestamp.
-                </span>
-              </div>
-            )}
-
             {availability?.state === 'not_available' ? (
-              <div className="p-3.5 rounded-xl bg-rose-950/30 border border-rose-500/35 text-xs text-rose-200">
-                <strong>State 4 — Not Available in US:</strong> Verified across major US streaming and digital storefronts with zero active offers.
-              </div>
-            ) : availability?.offers?.length > 0 ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {availability.offers.map((offer, idx) => {
+              <p className="text-sm text-zinc-500">Not available in the US on any service.</p>
+            ) : offers.length > 0 ? (
+              <div className="space-y-2">
+                {offers.map((offer, idx) => {
                   const provider = PROVIDER_BY_ID[offer.provider_id];
                   const isMine = subscribedProviders.includes(offer.provider_id);
-                  const accessText =
-                    offer.access_type === 'subscription'
-                      ? isMine
-                        ? '1. Included with Your Subscription'
-                        : '1. Included with Subscription'
-                      : offer.access_type === 'rent'
-                      ? `2. Available for Rental${offer.price_cents ? ` (${formatPriceCents(offer.price_cents)})` : ''}`
-                      : `3. Available for Purchase${offer.price_cents ? ` (${formatPriceCents(offer.price_cents)})` : ''}`;
-
                   return (
                     <div
-                      key={`${offer.provider_id}-${offer.access_type}-${idx}`}
-                      className="p-3 rounded-xl bg-[#0D1326] border border-slate-800 flex items-center justify-between gap-2"
+                      key={idx}
+                      className="flex items-center justify-between gap-3 py-2 border-b border-zinc-800/60 last:border-0"
                     >
-                      <div className="space-y-1">
-                        <ProviderBadge providerId={offer.provider_id} isSubscribed={isMine} size="xs" />
-                        <div className="text-[11px] font-semibold text-slate-300">{accessText}</div>
+                      <div className="flex items-center gap-2.5">
+                        <span
+                          className="w-2.5 h-2.5 rounded-full flex-shrink-0"
+                          style={{ backgroundColor: provider?.accent || '#888' }}
+                        />
+                        <div>
+                          <span className="text-sm text-white">{provider?.name || offer.provider_id}</span>
+                          <span className="text-xs text-zinc-500 ml-2">
+                            {offer.access_type === 'subscription'
+                              ? isMine ? 'Included with your plan' : 'Subscription'
+                              : offer.access_type === 'rent'
+                              ? `Rent${offer.price_cents ? ` · ${formatPriceCents(offer.price_cents)}` : ''}`
+                              : `Buy${offer.price_cents ? ` · ${formatPriceCents(offer.price_cents)}` : ''}`}
+                          </span>
+                        </div>
                       </div>
                       <button
                         type="button"
                         onClick={() => onLaunchOffer({ offer, title: item.title, provider })}
-                        className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white cursor-pointer"
+                        className="text-xs text-[#e50914] hover:text-red-400 font-medium cursor-pointer transition-colors flex items-center gap-1"
                       >
-                        <span>Watch Now</span>
-                        <SvgIcon name="external" className="w-3.5 h-3.5" />
+                        Watch <SvgIcon name="external" className="w-3 h-3" />
                       </button>
                     </div>
                   );
                 })}
               </div>
             ) : (
-              <div className="p-3.5 rounded-xl bg-[#0D1326] border border-slate-800 text-xs text-slate-300">
-                <strong>State 5 — Availability Unknown:</strong> No verified US streaming, rental, or purchase offer has been confirmed yet. Streamify never fabricates provider links.
-              </div>
+              <p className="text-sm text-zinc-500">US streaming availability not confirmed yet.</p>
+            )}
+
+            {isStale && (
+              <p className="text-xs text-zinc-600">Availability data is over 24 hours old.</p>
             )}
           </div>
         </div>

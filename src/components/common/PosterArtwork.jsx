@@ -1,40 +1,30 @@
 import { posterUrl } from '../../services/dataSources.js';
 
 const PosterArtwork = ({ item, className = '' }) => {
-  const c1 = item?.art?.c1 || '#091124';
-  const c2 = item?.art?.c2 || '#1D4ED8';
-  const c3 = item?.art?.c3 || '#7C3AED';
   const imgSrc = item?.posterPath ? posterUrl(item.posterPath, 'w342') : null;
+  const c1 = item?.art?.c1 || '#141414';
+  const c2 = item?.art?.c2 || '#1f1f1f';
+
+  if (imgSrc) {
+    return (
+      <div className={`relative overflow-hidden bg-zinc-900 ${className}`}>
+        <img
+          src={imgSrc}
+          alt={item?.title || ''}
+          loading="lazy"
+          className="w-full h-full object-cover"
+          onError={(e) => { e.currentTarget.style.display = 'none'; }}
+        />
+      </div>
+    );
+  }
 
   return (
     <div
-      style={{ background: `linear-gradient(145deg, ${c1} 0%, ${c2} 58%, ${c3} 100%)` }}
-      className={`relative overflow-hidden flex flex-col justify-between ${className}`}
+      style={{ background: `linear-gradient(160deg, ${c1} 0%, ${c2} 100%)` }}
+      className={`relative overflow-hidden flex items-end p-3 ${className}`}
     >
-      {imgSrc ? (
-        <img
-          src={imgSrc}
-          alt={item?.title || 'Poster'}
-          loading="lazy"
-          className="absolute inset-0 w-full h-full object-cover"
-          onError={(e) => { e.currentTarget.style.display = 'none'; }}
-        />
-      ) : (
-        <div
-          className="absolute -right-6 -top-6 w-28 h-28 rounded-full opacity-25 blur-xl pointer-events-none"
-          style={{ backgroundColor: c3 }}
-        />
-      )}
-      <div className="relative z-10 flex items-center justify-between p-3">
-        <span className="px-1.5 py-0.5 rounded bg-black/60 border border-white/15 text-[9px] font-bold uppercase tracking-wider text-white/90">
-          {item?.source === 'tmdb_live' || item?.source === 'tmdb_verified' ? 'TMDB' : 'CATALOG'}
-        </span>
-      </div>
-      {!imgSrc && (
-        <div className="relative z-10 p-3">
-          <p className="text-xs font-extrabold text-white/95 line-clamp-2 drop-shadow">{item?.title}</p>
-        </div>
-      )}
+      <p className="text-sm font-medium text-white/80 line-clamp-3 leading-snug">{item?.title}</p>
     </div>
   );
 };
