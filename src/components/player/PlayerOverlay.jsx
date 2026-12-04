@@ -175,7 +175,7 @@ const PlayerOverlay = ({ playback, onClose, onLaunchOffer }) => {
                   : 'bg-sky-500/20 border-sky-400/40 text-sky-300'
               }`}
             >
-              {isDirect ? 'Playing in Streamify' : 'Official Trailer'}
+              {isDirect ? 'Playing in Streamlify' : 'Official Trailer'}
             </span>
             {isDirect && stream.license && (
               <span className="px-2 py-0.5 rounded bg-black/60 border border-white/15 text-[10px] font-bold text-slate-300">

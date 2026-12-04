@@ -1,6 +1,6 @@
 export const ALLOWED_AUTH_REDIRECT_ORIGINS = [
-  'streamify://auth/callback',
-  'https://app.streamify.tv/auth/callback',
+  'streamlify://auth/callback',
+  'https://app.streamlify.tv/auth/callback',
   'http://localhost:5173/auth/callback',
 ];
 
@@ -10,7 +10,7 @@ export function isAuthorizedMobileAuthRedirect(redirectUri) {
   return ALLOWED_AUTH_REDIRECT_ORIGINS.some((prefix) => trimmed.startsWith(prefix));
 }
 
-export function parseStreamifyDeepLink(rawUrl) {
+export function parseStreamlifyDeepLink(rawUrl) {
   if (!rawUrl || typeof rawUrl !== 'string') {
     return { valid: false, reason: 'Empty URL' };
   }
@@ -19,14 +19,14 @@ export function parseStreamifyDeepLink(rawUrl) {
     let routePath = '';
     let queryParams = new URLSearchParams();
 
-    if (trimmed.startsWith('streamify://')) {
-      const withoutScheme = trimmed.slice('streamify://'.length);
+    if (trimmed.startsWith('streamlify://')) {
+      const withoutScheme = trimmed.slice('streamlify://'.length);
       const [pathPart, queryPart] = withoutScheme.split('?');
       routePath = `/${pathPart.replace(/^\/+/, '')}`;
       if (queryPart) queryParams = new URLSearchParams(queryPart);
     } else {
       const parsed = new URL(trimmed);
-      if (parsed.hostname !== 'app.streamify.tv' && parsed.hostname !== 'localhost') {
+      if (parsed.hostname !== 'app.streamlify.tv' && parsed.hostname !== 'localhost') {
         return { valid: false, reason: `Untrusted deep link host: ${parsed.hostname}` };
       }
       routePath = parsed.pathname;
@@ -83,7 +83,7 @@ export function parseStreamifyDeepLink(rawUrl) {
       };
     }
 
-    return { valid: false, reason: `Unrecognized Streamify deep link route: ${routePath}` };
+    return { valid: false, reason: `Unrecognized Streamlify deep link route: ${routePath}` };
   } catch (err) {
     return { valid: false, reason: err?.message || 'Malformed URI' };
   }

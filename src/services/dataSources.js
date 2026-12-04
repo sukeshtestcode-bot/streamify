@@ -75,7 +75,7 @@ export async function tmdbFetch(path, params = {}) {
   return res.json();
 }
 
-/** Map a raw TMDB movie or TV entry → Streamify catalog item shape */
+/** Map a raw TMDB movie or TV entry → Streamlify catalog item shape */
 export function tmdbEntryToItem(entry, mediaType, providerId) {
   const provider = PROVIDER_BY_ID[providerId];
   const isTV = mediaType === 'tv';
@@ -114,7 +114,7 @@ export function tmdbEntryToItem(entry, mediaType, providerId) {
   };
 }
 
-/** Map a tmdb entry to a US availability offer for Streamify */
+/** Map a tmdb entry to a US availability offer for Streamlify */
 export function tmdbEntryToAvailability(item, providerId) {
   const provider = PROVIDER_BY_ID[providerId];
   return {

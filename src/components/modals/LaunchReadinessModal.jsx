@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { isAuthorizedMobileAuthRedirect, parseStreamifyDeepLink } from '../../security/deepLink.js';
+import { isAuthorizedMobileAuthRedirect, parseStreamlifyDeepLink } from '../../security/deepLink.js';
 import { isApprovedProviderOutboundUrl } from '../../security/providerUrl.js';
 import { inspectFrontendSecretSecurity } from '../../security/secretGuard.js';
 import {
@@ -21,7 +21,7 @@ const LaunchReadinessModal = ({
   onNotify,
 }) => {
   const [hubTab, setHubTab] = useState('audit');
-  const [deepLinkInput, setDeepLinkInput] = useState('streamify://title/demo-orbital-horizon');
+  const [deepLinkInput, setDeepLinkInput] = useState('streamlify://title/demo-orbital-horizon');
   const [deepLinkResult, setDeepLinkResult] = useState(null);
   const [auditResults, setAuditResults] = useState(null);
 
@@ -30,19 +30,19 @@ const LaunchReadinessModal = ({
   if (!isOpen) return null;
 
   const runFullLaunchAudit = () => {
-    const authOk = isAuthorizedMobileAuthRedirect('streamify://auth/callback?code=pkce_sample_123');
+    const authOk = isAuthorizedMobileAuthRedirect('streamlify://auth/callback?code=pkce_sample_123');
     const authBlocked = !isAuthorizedMobileAuthRedirect('https://evil.example.com/auth/callback');
-    const titleLink = parseStreamifyDeepLink('streamify://title/demo-orbital-horizon');
-    const watchLink = parseStreamifyDeepLink('https://app.streamify.tv/watch/netflix/demo-orbital-horizon');
+    const titleLink = parseStreamlifyDeepLink('streamlify://title/demo-orbital-horizon');
+    const watchLink = parseStreamlifyDeepLink('https://app.streamlify.tv/watch/netflix/demo-orbital-horizon');
     const approvedProvider = isApprovedProviderOutboundUrl('https://www.netflix.com/', 'netflix');
     const blockedProvider = !isApprovedProviderOutboundUrl('http://phishing-netflix.example.com/', 'netflix');
     const secretBlocked = !inspectFrontendSecretSecurity('sk-proj-testsecretkey1234567890').safe;
 
     setAuditResults([
       {
-        name: 'Mobile OAuth Redirect Allowlist (streamify://auth/callback)',
+        name: 'Mobile OAuth Redirect Allowlist (streamlify://auth/callback)',
         pass: authOk && authBlocked,
-        detail: 'Allows streamify://auth/callback & https://app.streamify.tv/auth/callback; blocks untrusted origins.',
+        detail: 'Allows streamlify://auth/callback & https://app.streamlify.tv/auth/callback; blocks untrusted origins.',
       },
       {
         name: 'Universal Link & Custom Scheme Deep Link Parser',
@@ -51,7 +51,7 @@ const LaunchReadinessModal = ({
           titleLink.action === 'OPEN_TITLE' &&
           watchLink.valid &&
           watchLink.action === 'WATCH_PROVIDER',
-        detail: 'Routes streamify://title/:id, streamify://watch/:provider/:id, and https://app.streamify.tv/...',
+        detail: 'Routes streamlify://title/:id, streamlify://watch/:provider/:id, and https://app.streamlify.tv/...',
       },
       {
         name: 'External Provider Launch & HTTPS Domain Allowlist',
@@ -98,7 +98,7 @@ const LaunchReadinessModal = ({
             </div>
             <div>
               <h2 className="text-base sm:text-lg font-black text-white">
-                STREAMIFY — Phase 7 Production Launch Readiness Hub
+                STREAMLIFY — Phase 7 Production Launch Readiness Hub
               </h2>
               <p className="text-[11px] text-slate-400">
                 Web, iOS (Capacitor 8 / React Native), Android, Privacy Compliance &amp; Store Submission Audit
@@ -191,11 +191,11 @@ const LaunchReadinessModal = ({
                 </h3>
                 <div className="flex flex-wrap gap-1.5">
                   {[
-                    'streamify://title/demo-orbital-horizon',
-                    'streamify://watch/netflix/demo-orbital-horizon',
-                    'streamify://auth/callback?code=pkce_verified_session',
-                    'https://app.streamify.tv/title/tmdb:movie:579974',
-                    'streamify://delete-account',
+                    'streamlify://title/demo-orbital-horizon',
+                    'streamlify://watch/netflix/demo-orbital-horizon',
+                    'streamlify://auth/callback?code=pkce_verified_session',
+                    'https://app.streamlify.tv/title/tmdb:movie:579974',
+                    'streamlify://delete-account',
                   ].map((sample) => (
                     <button
                       key={sample}
@@ -218,7 +218,7 @@ const LaunchReadinessModal = ({
                   <button
                     type="button"
                     onClick={() => {
-                      const parsed = parseStreamifyDeepLink(deepLinkInput);
+                      const parsed = parseStreamlifyDeepLink(deepLinkInput);
                       setDeepLinkResult(parsed);
                       if (parsed.valid) {
                         onTriggerDeepLink(parsed);
@@ -288,7 +288,7 @@ const LaunchReadinessModal = ({
                   <h3 className="text-sm font-extrabold text-white">Capacitor 8 Packaging (iOS &amp; Android)</h3>
                   <ul className="text-xs text-slate-300 space-y-1.5 list-disc pl-4">
                     <li>Packages the existing React + Tailwind web app directly into native Xcode (iOS 15.0+) and Android Studio (Target SDK 36 / Android 16) shells.</li>
-                    <li>Uses <code>@capacitor/app</code> (<code>appUrlOpen</code>) for <code>streamify://auth/callback</code> and Universal/App Links.</li>
+                    <li>Uses <code>@capacitor/app</code> (<code>appUrlOpen</code>) for <code>streamlify://auth/callback</code> and Universal/App Links.</li>
                     <li>Uses <code>@capacitor/browser</code> (SFSafariViewController / Chrome Custom Tabs) for provider handoffs and OAuth flows.</li>
                     <li>Requires hosting <code>/.well-known/apple-app-site-association</code> and <code>/.well-known/assetlinks.json</code> over HTTPS.</li>
                   </ul>
@@ -334,7 +334,7 @@ const LaunchReadinessModal = ({
                 </h3>
                 <ol className="text-xs text-slate-300 space-y-1.5 list-decimal pl-4">
                   <li>Apply versioned SQL migrations via <code>supabase db push</code> with RLS enabled on all 17 user and catalog tables.</li>
-                  <li>Add <code>https://app.streamify.tv/**</code> and <code>streamify://auth/callback</code> to Supabase Auth Redirect URLs.</li>
+                  <li>Add <code>https://app.streamlify.tv/**</code> and <code>streamlify://auth/callback</code> to Supabase Auth Redirect URLs.</li>
                   <li>Deploy Edge Functions: <code>tmdb-proxy</code>, <code>availability-proxy</code>, <code>openai-assistant</code>, and <code>delete-account</code>.</li>
                   <li>Enforce server-side rate limiting (15 req/min per user JWT) and domain-allowlisted outbound provider links.</li>
                 </ol>
@@ -366,17 +366,17 @@ const LaunchReadinessModal = ({
           {hubTab === 'stores' && (
             <div className="space-y-4">
               <div className="p-4 rounded-2xl bg-amber-950/35 border border-amber-500/45 text-xs text-amber-200">
-                <strong>Compliance Gate Notice:</strong> Streamify does <em>not</em> claim Apple App Store or Google Play production readiness until physical iOS/Android device testing, Apple Universal Links / Android App Links domain verification, and store review submissions are completed.
+                <strong>Compliance Gate Notice:</strong> Streamlify does <em>not</em> claim Apple App Store or Google Play production readiness until physical iOS/Android device testing, Apple Universal Links / Android App Links domain verification, and store review submissions are completed.
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div className="p-4 rounded-2xl bg-[#060913] border border-slate-800 space-y-1.5">
                   <h3 className="text-xs font-extrabold uppercase text-sky-300">Apple App Store Assets &amp; Privacy</h3>
                   <ul className="text-xs text-slate-300 space-y-1 list-disc pl-4">
-                    <li>App Name: <strong>Streamify — Every Stream</strong> (4+ / 12+ Content Discovery).</li>
+                    <li>App Name: <strong>Streamlify — Every Stream</strong> (4+ / 12+ Content Discovery).</li>
                     <li>Required Screenshots: 6.9&quot; iPhone (1320×2868) &amp; 13&quot; iPad Pro (2064×2752).</li>
                     <li>App Privacy Nutrition Labels: Contact Info (Email), User Content (Watchlist/Subscriptions), Diagnostics (Opt-In Only).</li>
-                    <li>In-App Account Deletion (Guideline 5.1.1(v)): Implemented in Profile &amp; <code>streamify://delete-account</code>.</li>
+                    <li>In-App Account Deletion (Guideline 5.1.1(v)): Implemented in Profile &amp; <code>streamlify://delete-account</code>.</li>
                   </ul>
                 </div>
 
@@ -385,7 +385,7 @@ const LaunchReadinessModal = ({
                   <ul className="text-xs text-slate-300 space-y-1 list-disc pl-4">
                     <li>Target API Level: Android 16 (API 36) with 1024×500 Feature Graphic &amp; 512×512 Icon.</li>
                     <li>Data Safety Form: Encrypted in transit (TLS 1.3), user-initiated deletion supported.</li>
-                    <li>External Web Account Deletion URL: <code>https://app.streamify.tv/#/delete-account</code>.</li>
+                    <li>External Web Account Deletion URL: <code>https://app.streamlify.tv/#/delete-account</code>.</li>
                     <li>Digital Asset Links: <code>/.well-known/assetlinks.json</code> signed with Play App Signing SHA-256.</li>
                   </ul>
                 </div>

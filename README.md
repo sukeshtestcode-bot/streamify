@@ -1,11 +1,11 @@
-# Streamify — One App. Every Stream.
+# Streamlify — One App. Every Stream.
 
 A US streaming discovery, watchlist, and subscription-management web app built with React + Vite + Tailwind CSS. Zero external UI dependencies (inline SVG icon set, gradient poster artwork).
 
 ## Project Structure
 
 ```
-streamify/
+streamlify/
 ├── index.html
 ├── package.json
 ├── vite.config.js
@@ -15,14 +15,14 @@ streamify/
 └── src/
     ├── main.jsx              # React root
     ├── App.jsx               # Error boundary + app core composition
-    ├── StreamifyAppCore.jsx  # Global state, handlers, layout composition
+    ├── StreamlifyAppCore.jsx  # Global state, handlers, layout composition
     ├── constants/            # Genres, languages, currencies, nav, TTL
     ├── data/
     │   ├── catalog.js        # 15-title starter catalog (demo + TMDB-verified)
     │   ├── providerDirectory.js  # 8 US streaming providers + allowlisted domains
     │   └── usAvailability.js     # 5-state US availability index
     ├── security/
-    │   ├── deepLink.js       # streamify:// scheme + universal link parser, auth redirect allowlist
+    │   ├── deepLink.js       # streamlify:// scheme + universal link parser, auth redirect allowlist
     │   ├── providerUrl.js    # HTTPS + approved-domain outbound URL gate
     │   └── secretGuard.js    # Blocks sk-..., sb_secret_, service_role JWTs
     ├── services/
@@ -34,7 +34,7 @@ streamify/
     ├── components/
     │   ├── common/           # SvgIcon, Logo, PosterArtwork, ProviderBadge, AvailabilityPill
     │   ├── cards/            # ContentCard
-    │   ├── error/            # StreamifyErrorBoundary
+    │   ├── error/            # StreamlifyErrorBoundary
     │   ├── layout/           # Sidebar, Header, MobileNav
     │   └── modals/           # TitleDetail, WatchNowLauncher, AccountDeletion,
     │                         # LaunchReadiness hub, ConfirmRemove
@@ -73,4 +73,4 @@ npm run preview  # serve the production build
 
 - Only public/publishable keys in frontend env (`VITE_` prefix); service-role and OpenAI secrets are blocked by `inspectFrontendSecretSecurity`
 - All outbound provider links must be HTTPS on an allowlisted domain
-- Deep links validated against trusted hosts (`app.streamify.tv`, `localhost`, `streamify://` scheme)
+- Deep links validated against trusted hosts (`app.streamlify.tv`, `localhost`, `streamlify://` scheme)

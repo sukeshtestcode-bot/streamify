@@ -1,9 +1,9 @@
 {
-  "name": "streamify",
+  "name": "streamlify",
   "private": true,
   "version": "7.0.0",
   "type": "module",
-  "description": "Streamify — one app, every stream. US streaming discovery, watchlist, subscription manager, and grounded AI assistant.",
+  "description": "Streamlify — one app, every stream. US streaming discovery, watchlist, subscription manager, and grounded AI assistant.",
   "scripts": {
     "dev": "vite",
     "build": "vite build",

@@ -1,10 +1,10 @@
 import SvgIcon from '../common/SvgIcon.jsx';
-import StreamifyLogo from '../common/StreamifyLogo.jsx';
+import StreamlifyLogo from '../common/StreamlifyLogo.jsx';
 
 const Sidebar = ({ navDestinations, activeTab, onSelectTab }) => (
   <aside className="hidden lg:flex lg:w-56 lg:flex-col lg:fixed lg:inset-y-0 bg-[#0a0a0a] border-r border-zinc-800/60 px-4 py-6 z-30">
     <div className="mb-8 px-2">
-      <StreamifyLogo />
+      <StreamlifyLogo />
     </div>
 
     <nav className="flex-1 space-y-0.5" aria-label="Primary Navigation">

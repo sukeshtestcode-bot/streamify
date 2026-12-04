@@ -1,5 +1,28 @@
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { NAV_DESTINATIONS } from './constants/index.js';
+
+// ── Migrate localStorage keys from old "streamify_*" to "streamlify_*" ──────
+(function migrateStorageKeys() {
+  const pairs = [
+    ['streamify_providers_v7', 'streamlify_providers_v7'],
+    ['streamify_watchlist_v7', 'streamlify_watchlist_v7'],
+    ['streamify_collections_v7', 'streamlify_collections_v7'],
+    ['streamify_subs_v7', 'streamlify_subs_v7'],
+    ['streamify_analytics_consent_v7', 'streamlify_analytics_consent_v7'],
+    ['streamify_linked_accounts_v7', 'streamlify_linked_accounts_v7'],
+  ];
+  try {
+    pairs.forEach(([oldKey, newKey]) => {
+      const existing = localStorage.getItem(oldKey);
+      if (existing !== null && localStorage.getItem(newKey) === null) {
+        localStorage.setItem(newKey, existing);
+      }
+      localStorage.removeItem(oldKey);
+    });
+  } catch {
+    // Ignore storage errors
+  }
+})();
 import { INITIAL_CATALOG } from './data/catalog.js';
 import { INITIAL_US_AVAILABILITY } from './data/usAvailability.js';
 import { PROVIDER_BY_ID } from './data/providerDirectory.js';
@@ -73,7 +96,7 @@ const DEFAULT_SUBSCRIPTIONS = [
 
 const DEFAULT_PROFILE = {
   displayName: 'Alex Mercer',
-  email: 'alex.mercer@streamify.app',
+  email: 'alex.mercer@streamlify.app',
   language: 'English (US)',
   familySafeMode: false,
 };
@@ -96,7 +119,7 @@ function readStorageObject(key, fallback) {
   }
 }
 
-function StreamifyAppCore() {
+function StreamlifyAppCore() {
   const [activeTab, setActiveTab] = useState('HOME');
   const [toastMsg, setToastMsg] = useState('');
   const toastTimer = useRef(null);
@@ -110,7 +133,7 @@ function StreamifyAppCore() {
   // Consent-Gated Analytics State (Opt-In Required)
   const [analyticsConsent, setAnalyticsConsent] = useState(() => {
     try {
-      return localStorage.getItem('streamify_analytics_consent_v7') === 'true';
+      return localStorage.getItem('streamlify_analytics_consent_v7') === 'true';
     } catch {
       return false;
     }
@@ -127,7 +150,7 @@ function StreamifyAppCore() {
 
   useEffect(() => {
     try {
-      localStorage.setItem('streamify_analytics_consent_v7', String(analyticsConsent));
+      localStorage.setItem('streamlify_analytics_consent_v7', String(analyticsConsent));
     } catch {
       // Ignore storage errors
     }
@@ -143,7 +166,7 @@ function StreamifyAppCore() {
 
   // Core User State
   const [subscribedProviders, setSubscribedProviders] = useState(() =>
-    readStorage('streamify_providers_v7', ['netflix', 'prime', 'disney'])
+    readStorage('streamlify_providers_v7', ['netflix', 'prime', 'disney'])
   );
 
   const [favoriteGenres, setFavoriteGenres] = useState(['Science Fiction', 'Thriller', 'Animation']);
@@ -151,21 +174,21 @@ function StreamifyAppCore() {
 
   // Watchlist & Collections
   const [watchlistEntries, setWatchlistEntries] = useState(() =>
-    readStorage('streamify_watchlist_v7', DEFAULT_WATCHLIST)
+    readStorage('streamlify_watchlist_v7', DEFAULT_WATCHLIST)
   );
 
   const [collections, setCollections] = useState(() =>
-    readStorage('streamify_collections_v7', DEFAULT_COLLECTIONS)
+    readStorage('streamlify_collections_v7', DEFAULT_COLLECTIONS)
   );
 
   // User-Entered Subscriptions
   const [subscriptions, setSubscriptions] = useState(() =>
-    readStorage('streamify_subs_v7', DEFAULT_SUBSCRIPTIONS)
+    readStorage('streamlify_subs_v7', DEFAULT_SUBSCRIPTIONS)
   );
 
   // Linked streaming accounts (user-confirmed active plans; no credentials)
   const [linkedAccounts, setLinkedAccounts] = useState(() =>
-    readStorageObject('streamify_linked_accounts_v7', {})
+    readStorageObject('streamlify_linked_accounts_v7', {})
   );
 
   // Active overlay for the Link Account dialog
@@ -173,11 +196,11 @@ function StreamifyAppCore() {
 
   useEffect(() => {
     try {
-      localStorage.setItem('streamify_providers_v7', JSON.stringify(subscribedProviders));
-      localStorage.setItem('streamify_watchlist_v7', JSON.stringify(watchlistEntries));
-      localStorage.setItem('streamify_collections_v7', JSON.stringify(collections));
-      localStorage.setItem('streamify_subs_v7', JSON.stringify(subscriptions));
-      localStorage.setItem('streamify_linked_accounts_v7', JSON.stringify(linkedAccounts));
+      localStorage.setItem('streamlify_providers_v7', JSON.stringify(subscribedProviders));
+      localStorage.setItem('streamlify_watchlist_v7', JSON.stringify(watchlistEntries));
+      localStorage.setItem('streamlify_collections_v7', JSON.stringify(collections));
+      localStorage.setItem('streamlify_subs_v7', JSON.stringify(subscriptions));
+      localStorage.setItem('streamlify_linked_accounts_v7', JSON.stringify(linkedAccounts));
     } catch {
       // Ignore storage quota restrictions
     }
@@ -278,7 +301,7 @@ function StreamifyAppCore() {
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = url;
-          a.download = 'streamify-account-export.json';
+          a.download = 'streamlify-account-export.json';
           a.click();
           URL.revokeObjectURL(url);
         } catch {
@@ -295,17 +318,17 @@ function StreamifyAppCore() {
       setAnalyticsConsent(false);
       setProfileInfo({
         displayName: 'Deleted User',
-        email: 'account-deleted@streamify.app',
+        email: 'account-deleted@streamlify.app',
         language: 'English (US)',
         familySafeMode: false,
       });
       try {
-        localStorage.removeItem('streamify_providers_v7');
-        localStorage.removeItem('streamify_watchlist_v7');
-        localStorage.removeItem('streamify_collections_v7');
-        localStorage.removeItem('streamify_subs_v7');
-        localStorage.removeItem('streamify_linked_accounts_v7');
-        localStorage.removeItem('streamify_analytics_consent_v7');
+        localStorage.removeItem('streamlify_providers_v7');
+        localStorage.removeItem('streamlify_watchlist_v7');
+        localStorage.removeItem('streamlify_collections_v7');
+        localStorage.removeItem('streamlify_subs_v7');
+        localStorage.removeItem('streamlify_linked_accounts_v7');
+        localStorage.removeItem('streamlify_analytics_consent_v7');
       } catch {
         // Ignore storage errors
       }
@@ -320,7 +343,7 @@ function StreamifyAppCore() {
         const existing = prev[mediaId] || {
           state: 'unknown',
           region: 'US',
-          dataSource: 'Streamify US Index',
+          dataSource: 'Streamlify US Index',
           offers: [],
         };
         return {
@@ -596,7 +619,7 @@ function StreamifyAppCore() {
     >
       {/* WCAG 2.1 AA Skip-to-Content Link */}
       <a
-        href="#streamify-main-content"
+        href="#streamlify-main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[10005] focus:px-4 focus:py-2.5 focus:rounded-xl focus:bg-blue-600 focus:text-white focus:text-xs focus:font-extrabold"
       >
         Skip to main content
@@ -621,7 +644,7 @@ function StreamifyAppCore() {
         />
 
         {/* Active Screen Viewport */}
-        <main id="streamify-main-content" className="flex-1 pt-0 max-w-screen-xl w-full mx-auto">
+        <main id="streamlify-main-content" className="flex-1 pt-0 max-w-screen-xl w-full mx-auto">
           {activeTab === 'HOME' && (
             <HomeScreen
               availabilityMap={availabilityMap}
@@ -776,4 +799,4 @@ function StreamifyAppCore() {
   );
 }
 
-export default StreamifyAppCore;
+export default StreamlifyAppCore;

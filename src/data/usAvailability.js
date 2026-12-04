@@ -9,7 +9,7 @@ export const INITIAL_US_AVAILABILITY = {
     state: 'available',
     region: 'US',
     verifiedAt: new Date().toISOString(),
-    dataSource: 'Streamify Verified Catalog Index (US)',
+    dataSource: 'Streamlify Verified Catalog Index (US)',
     offers: [
       { provider_id: 'netflix', access_type: 'subscription', authorized_outbound_url: 'https://www.netflix.com/' },
     ],
@@ -18,7 +18,7 @@ export const INITIAL_US_AVAILABILITY = {
     state: 'available',
     region: 'US',
     verifiedAt: new Date().toISOString(),
-    dataSource: 'Streamify Verified Catalog Index (US)',
+    dataSource: 'Streamlify Verified Catalog Index (US)',
     offers: [
       { provider_id: 'netflix', access_type: 'subscription', authorized_outbound_url: 'https://www.netflix.com/' },
       { provider_id: 'prime', access_type: 'subscription', authorized_outbound_url: 'https://www.primevideo.com/' },
@@ -28,7 +28,7 @@ export const INITIAL_US_AVAILABILITY = {
     state: 'available',
     region: 'US',
     verifiedAt: new Date().toISOString(),
-    dataSource: 'Streamify Verified Catalog Index (US)',
+    dataSource: 'Streamlify Verified Catalog Index (US)',
     offers: [
       { provider_id: 'disney', access_type: 'subscription', authorized_outbound_url: 'https://www.disneyplus.com/' },
     ],
@@ -37,7 +37,7 @@ export const INITIAL_US_AVAILABILITY = {
     state: 'available',
     region: 'US',
     verifiedAt: new Date().toISOString(),
-    dataSource: 'Streamify Verified Catalog Index (US)',
+    dataSource: 'Streamlify Verified Catalog Index (US)',
     offers: [
       { provider_id: 'prime', access_type: 'subscription', authorized_outbound_url: 'https://www.primevideo.com/' },
     ],
@@ -46,7 +46,7 @@ export const INITIAL_US_AVAILABILITY = {
     state: 'available',
     region: 'US',
     verifiedAt: new Date().toISOString(),
-    dataSource: 'Streamify Verified Catalog Index (US)',
+    dataSource: 'Streamlify Verified Catalog Index (US)',
     offers: [
       { provider_id: 'netflix', access_type: 'subscription', authorized_outbound_url: 'https://www.netflix.com/' },
     ],
@@ -55,7 +55,7 @@ export const INITIAL_US_AVAILABILITY = {
     state: 'available',
     region: 'US',
     verifiedAt: new Date().toISOString(),
-    dataSource: 'Streamify Verified Catalog Index (US)',
+    dataSource: 'Streamlify Verified Catalog Index (US)',
     offers: [
       { provider_id: 'netflix', access_type: 'subscription', authorized_outbound_url: 'https://www.netflix.com/' },
       { provider_id: 'prime', access_type: 'rent', price_cents: 399, authorized_outbound_url: 'https://www.amazon.com/' },
@@ -65,7 +65,7 @@ export const INITIAL_US_AVAILABILITY = {
     state: 'available',
     region: 'US',
     verifiedAt: new Date().toISOString(),
-    dataSource: 'Streamify Verified Catalog Index (US)',
+    dataSource: 'Streamlify Verified Catalog Index (US)',
     offers: [
       { provider_id: 'prime', access_type: 'subscription', authorized_outbound_url: 'https://www.primevideo.com/' },
       { provider_id: 'disney', access_type: 'subscription', authorized_outbound_url: 'https://www.disneyplus.com/' },
@@ -103,7 +103,7 @@ export const INITIAL_US_AVAILABILITY = {
     state: 'available',
     region: 'US',
     verifiedAt: new Date().toISOString(),
-    dataSource: 'Streamify Verified Catalog Index (US)',
+    dataSource: 'Streamlify Verified Catalog Index (US)',
     offers: [
       { provider_id: 'prime', access_type: 'rent', price_cents: 599, authorized_outbound_url: 'https://www.amazon.com/' },
       { provider_id: 'apple', access_type: 'buy', price_cents: 1499, authorized_outbound_url: 'https://tv.apple.com/' },
@@ -113,14 +113,14 @@ export const INITIAL_US_AVAILABILITY = {
     state: 'not_available',
     region: 'US',
     verifiedAt: new Date().toISOString(),
-    dataSource: 'Streamify Verified Catalog Index (US)',
+    dataSource: 'Streamlify Verified Catalog Index (US)',
     offers: [],
   },
   'demo-abyssal-echo': {
     state: 'available',
     region: 'US',
     verifiedAt: new Date(Date.now() - 30 * 60 * 60 * 1000).toISOString(),
-    dataSource: 'Streamify Verified Catalog Index (US)',
+    dataSource: 'Streamlify Verified Catalog Index (US)',
     offers: [
       { provider_id: 'max', access_type: 'subscription', authorized_outbound_url: 'https://play.max.com/' },
     ],

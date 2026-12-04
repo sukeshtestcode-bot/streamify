@@ -183,7 +183,7 @@ const MyListScreen = ({
         <div className="p-10 rounded-3xl bg-[#0D1326] border border-slate-800 text-center space-y-3">
           <h3 className="text-base font-extrabold text-white">No Saved Titles in This View</h3>
           <p className="text-xs text-slate-400">
-            Add movies or series from Home, Search, or Streamify AI—or reset your filters.
+            Add movies or series from Home, Search, or Streamlify AI—or reset your filters.
           </p>
           <button
             type="button"

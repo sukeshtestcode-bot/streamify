@@ -6,7 +6,7 @@ export const INITIAL_CATALOG = [
     title: 'Big Buck Bunny',
     tagline: 'A big rabbit takes his revenge on three bullying rodents.',
     synopsis:
-      'Blender Foundation’s classic open-license animated film. A gentle giant rabbit turns the tables on three woodland bullies in this Creative Commons–licensed short, playable directly inside Streamify.',
+      'Blender Foundation’s classic open-license animated film. A gentle giant rabbit turns the tables on three woodland bullies in this Creative Commons–licensed short, playable directly inside Streamlify.',
     releaseYear: 2008,
     runtimeMinutes: 10,
     durationLabel: '10m · Open License (CC-BY)',
@@ -36,7 +36,7 @@ export const INITIAL_CATALOG = [
     title: 'Sintel',
     tagline: 'A lone warrior’s search for her dragon.',
     synopsis:
-      'Blender Foundation’s open-license fantasy short about a woman who rescues and raises a dragon, then spends years searching for him. Creative Commons–licensed and playable directly inside Streamify.',
+      'Blender Foundation’s open-license fantasy short about a woman who rescues and raises a dragon, then spends years searching for him. Creative Commons–licensed and playable directly inside Streamlify.',
     releaseYear: 2010,
     runtimeMinutes: 15,
     durationLabel: '15m · Open License (CC-BY)',
@@ -66,7 +66,7 @@ export const INITIAL_CATALOG = [
     title: 'Tears of Steel',
     tagline: 'The future is in the hands of the past.',
     synopsis:
-      'Blender Institute’s open-license sci-fi short about a group of warriors and scientists who gather at a Amsterdam dam to save the world from robots. Creative Commons–licensed and playable directly inside Streamify.',
+      'Blender Institute’s open-license sci-fi short about a group of warriors and scientists who gather at a Amsterdam dam to save the world from robots. Creative Commons–licensed and playable directly inside Streamlify.',
     releaseYear: 2012,
     runtimeMinutes: 12,
     durationLabel: '12m · Open License (CC-BY)',

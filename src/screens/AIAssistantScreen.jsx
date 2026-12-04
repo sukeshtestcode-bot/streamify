@@ -18,7 +18,7 @@ const SAMPLE_PROMPTS = [
 const WELCOME_MESSAGE = {
   id: 'welcome',
   role: 'assistant',
-  text: 'Welcome to Streamify AI. Ask me for movies or TV shows using natural language—every pick is grounded strictly in the authorized catalog and your verified US subscriptions.',
+  text: 'Welcome to Streamlify AI. Ask me for movies or TV shows using natural language—every pick is grounded strictly in the authorized catalog and your verified US subscriptions.',
   constraints: null,
   recommendations: [],
 };
@@ -70,7 +70,7 @@ const AIAssistantScreen = ({
   return (
     <div className="max-w-4xl mx-auto space-y-5 px-4 sm:px-6 py-6">
       <div className="pb-2 border-b border-zinc-800">
-        <h2 className="text-lg font-semibold text-white">Streamify AI</h2>
+        <h2 className="text-lg font-semibold text-white">Streamlify AI</h2>
         <p className="text-sm text-zinc-500 mt-0.5">Ask for movies or shows — every result is grounded in your verified US catalog.</p>
       </div>
       <div className="flex justify-end">
@@ -118,7 +118,7 @@ const AIAssistantScreen = ({
             }`}
           >
             <div className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
-              {msg.role === 'user' ? 'You' : 'Streamify AI'}
+              {msg.role === 'user' ? 'You' : 'Streamlify AI'}
             </div>
             <p className="text-xs sm:text-sm text-slate-100 leading-relaxed">{msg.text}</p>
 
@@ -268,8 +268,8 @@ const AIAssistantScreen = ({
           type="text"
           value={aiInput}
           onChange={(e) => setAiInput(e.target.value)}
-          placeholder="Ask Streamify AI (e.g., 'Find me a thriller on Netflix' or 'Telugu movies rated above 7')..."
-          aria-label="Ask Streamify AI"
+          placeholder="Ask Streamlify AI (e.g., 'Find me a thriller on Netflix' or 'Telugu movies rated above 7')..."
+          aria-label="Ask Streamlify AI"
           className="flex-1 h-11 rounded bg-zinc-900 border border-zinc-700 focus:border-zinc-500 px-4 text-sm text-white outline-none"
         />
         <button

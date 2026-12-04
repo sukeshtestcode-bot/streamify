@@ -52,7 +52,7 @@ const LinkAccountModal = ({ providerId, onClose, onConfirm }) => {
             <SvgIcon name="shield" className="w-4 h-4 text-emerald-400 flex-shrink-0 mt-0.5" />
             <p>
               <strong className="text-white">What linking does:</strong> confirms you hold an active{' '}
-              {provider?.name} plan so Streamify can personalize recommendations, surface
+              {provider?.name} plan so Streamlify can personalize recommendations, surface
               &ldquo;Included with Your Subscription&rdquo; badges, and include the plan in your expenditure
               calculations.
             </p>
@@ -61,7 +61,7 @@ const LinkAccountModal = ({ providerId, onClose, onConfirm }) => {
             <SvgIcon name="alert" className="w-4 h-4 text-amber-400 flex-shrink-0 mt-0.5" />
             <p>
               <strong className="text-white">What linking never does:</strong> {provider?.name} (like all
-              streaming services) provides no public account API, so Streamify never asks for your
+              streaming services) provides no public account API, so Streamlify never asks for your
               password, never reads your watch history, and cannot verify billing. Credentials are
               never requested, transmitted, or stored.
             </p>

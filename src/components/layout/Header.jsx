@@ -1,5 +1,5 @@
 import SvgIcon from '../common/SvgIcon.jsx';
-import StreamifyLogo from '../common/StreamifyLogo.jsx';
+import StreamlifyLogo from '../common/StreamlifyLogo.jsx';
 
 const Header = ({
   profileInfo,
@@ -10,7 +10,7 @@ const Header = ({
   <header className="sticky top-0 z-20 bg-[#0a0a0a]/95 border-b border-zinc-800/60 px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
     <div className="flex items-center gap-6">
       <div className="lg:hidden">
-        <StreamifyLogo />
+        <StreamlifyLogo />
       </div>
     </div>
 

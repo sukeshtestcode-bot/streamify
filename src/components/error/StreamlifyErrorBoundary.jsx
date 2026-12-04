@@ -1,6 +1,6 @@
 import React from 'react';
 
-class StreamifyErrorBoundary extends React.Component {
+class StreamlifyErrorBoundary extends React.Component {
   constructor(props) {
     super(props);
     this.state = { hasError: false, errorMessage: '' };
@@ -9,7 +9,7 @@ class StreamifyErrorBoundary extends React.Component {
   static getDerivedStateFromError(error) {
     return {
       hasError: true,
-      errorMessage: error?.message || 'Unexpected rendering error in Streamify.',
+      errorMessage: error?.message || 'Unexpected rendering error in Streamlify.',
     };
   }
 
@@ -19,7 +19,7 @@ class StreamifyErrorBoundary extends React.Component {
         <div className="min-h-screen bg-[#060913] text-slate-100 flex items-center justify-center p-6 font-sans">
           <div className="max-w-lg w-full rounded-3xl bg-[#0D1326] border border-rose-500/40 p-6 space-y-4 shadow-2xl">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/15 border border-rose-500/40 text-xs font-bold text-rose-300">
-              <span>Streamify Runtime Recovery</span>
+              <span>Streamlify Runtime Recovery</span>
             </div>
             <h1 className="text-xl font-extrabold text-white">Something interrupted the view</h1>
             <p className="text-xs text-slate-300 font-mono bg-[#060913] p-3 rounded-xl border border-slate-800 break-words">
@@ -40,4 +40,4 @@ class StreamifyErrorBoundary extends React.Component {
   }
 }
 
-export default StreamifyErrorBoundary;
+export default StreamlifyErrorBoundary;

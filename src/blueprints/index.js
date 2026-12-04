@@ -2,13 +2,13 @@ export const CAPACITOR_CONFIG_BLUEPRINT = `// capacitor.config.ts (Capacitor 8 â
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'tv.streamify.app',
-  appName: 'Streamify',
+  appId: 'tv.streamlify.app',
+  appName: 'Streamlify',
   webDir: 'dist',
   server: {
     androidScheme: 'https',
     iosScheme: 'https',
-    allowNavigation: ['app.streamify.tv', '*.supabase.co'],
+    allowNavigation: ['app.streamlify.tv', '*.supabase.co'],
   },
   plugins: {
     SplashScreen: { launchShowDuration: 1500, backgroundColor: '#060913' },
@@ -20,8 +20,8 @@ export default config;`;
 
 export const ENV_PRODUCTION_TEMPLATE = `# .env.production (Frontend Build Variables â€” Public Keys ONLY)
 VITE_APP_ENV=production
-VITE_PUBLIC_APP_URL=https://app.streamify.tv
-VITE_MOBILE_REDIRECT_URI=streamify://auth/callback
+VITE_PUBLIC_APP_URL=https://app.streamlify.tv
+VITE_MOBILE_REDIRECT_URI=streamlify://auth/callback
 VITE_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
 VITE_SUPABASE_ANON_KEY=YOUR_SUPABASE_PUBLISHABLE_ANON_KEY
 

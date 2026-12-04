@@ -1,10 +1,10 @@
-import StreamifyErrorBoundary from './components/error/StreamifyErrorBoundary.jsx';
-import StreamifyAppCore from './StreamifyAppCore.jsx';
+import StreamlifyErrorBoundary from './components/error/StreamlifyErrorBoundary.jsx';
+import StreamlifyAppCore from './StreamlifyAppCore.jsx';
 
 export default function App() {
   return (
-    <StreamifyErrorBoundary>
-      <StreamifyAppCore />
-    </StreamifyErrorBoundary>
+    <StreamlifyErrorBoundary>
+      <StreamlifyAppCore />
+    </StreamlifyErrorBoundary>
   );
 }

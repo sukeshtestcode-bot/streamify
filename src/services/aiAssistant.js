@@ -175,7 +175,7 @@ export function runGroundedCatalogAssistant({
         ? 'No verified titles in the authorized catalog matched all of your criteria. Try broadening a filter or updating your active streaming services.'
         : `Found ${scored.length} verified ${
             scored.length === 1 ? 'title' : 'titles'
-          } grounded strictly in the authorized Streamify catalog and US availability index.`,
+          } grounded strictly in the authorized Streamlify catalog and US availability index.`,
     parsed_constraints: constraints,
     recommendations: scored,
   };
