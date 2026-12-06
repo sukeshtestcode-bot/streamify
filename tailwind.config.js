@@ -4,27 +4,34 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+        sans: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
       },
       colors: {
-        // Two meaningful background steps — not four near-identical navies
         surface: {
-          base: '#0a0a0a',   // page root
-          raised: '#141414', // cards, panels
-          overlay: '#1a1a1a', // modals, dropdowns
-          muted: '#222222',  // hover states, dividers
+          base: '#09090b',
+          raised: '#121216',
+          overlay: '#18181d',
+          muted: '#222229',
         },
         brand: {
-          red: '#e50914',    // primary CTA — single accent color
+          red: '#e50914',
           'red-hover': '#f6121d',
         },
       },
       animation: {
-        'fade-in': 'fadeIn 0.15s ease-out',
+        'fade-in': 'fadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
+        'slide-up': 'slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1)',
         shimmer: 'shimmer 1.5s infinite',
       },
       keyframes: {
-        fadeIn: { from: { opacity: 0, transform: 'translateY(4px)' }, to: { opacity: 1, transform: 'none' } },
+        fadeIn: {
+          from: { opacity: 0, transform: 'translateY(6px) scale(0.99)' },
+          to: { opacity: 1, transform: 'none' },
+        },
+        slideUp: {
+          from: { opacity: 0, transform: 'translateY(12px)' },
+          to: { opacity: 1, transform: 'none' },
+        },
         shimmer: {
           '0%': { backgroundPosition: '-400px 0' },
           '100%': { backgroundPosition: '400px 0' },

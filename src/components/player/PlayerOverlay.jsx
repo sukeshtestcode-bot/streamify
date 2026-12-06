@@ -10,18 +10,7 @@ const formatTime = (seconds) => {
   return `${m}:${String(s).padStart(2, '0')}`;
 };
 
-/**
- * In-app playback overlay.
- *
- * Two modes:
- *  1. direct — open-license / user-authorized streams (native <video>)
- *  2. trailer — official YouTube trailer for the title (embedded iframe)
- *
- * DRM-protected streaming-service content can never play here; for those,
- * this overlay shows the trailer plus the authorized handoff to the
- * provider's own player.
- */
-const PlayerOverlay = ({ playback, onClose, onLaunchOffer }) => {
+const PlayerOverlay = ({ playback, onClose }) => {
   const containerRef = useRef(null);
   const videoRef = useRef(null);
   const hideTimer = useRef(null);
@@ -108,7 +97,10 @@ const PlayerOverlay = ({ playback, onClose, onLaunchOffer }) => {
   }, [item, onClose, isDirect, togglePlay, seek, toggleFullscreen]);
 
   useEffect(() => {
-    if (item) showControls();
+    if (item) {
+      setError('');
+      showControls();
+    }
     return () => {
       if (hideTimer.current) clearTimeout(hideTimer.current);
     };
@@ -122,14 +114,14 @@ const PlayerOverlay = ({ playback, onClose, onLaunchOffer }) => {
         role="dialog"
         aria-modal="true"
         aria-label="Loading player"
-        className="fixed inset-0 z-[10006] bg-black flex flex-col items-center justify-center gap-4"
+        className="fixed inset-0 z-[10006] bg-black/95 backdrop-blur-md flex flex-col items-center justify-center gap-4"
       >
-        <div className="w-12 h-12 rounded-full border-4 border-slate-700 border-t-sky-400 animate-spin" />
-        <p className="text-xs text-slate-400">Loading trailer for {item.title}…</p>
+        <div className="w-12 h-12 rounded-full border-4 border-zinc-800 border-t-[#e50914] animate-spin" />
+        <p className="text-xs text-zinc-400">Loading trailer for {item.title}…</p>
         <button
           type="button"
           onClick={onClose}
-          className="min-h-[44px] px-4 py-2 rounded-xl bg-slate-800 text-xs font-bold text-slate-200 cursor-pointer"
+          className="min-h-[44px] px-4 py-2 rounded-xl bg-white/10 text-xs font-semibold text-zinc-200 cursor-pointer"
         >
           Cancel
         </button>
@@ -140,15 +132,17 @@ const PlayerOverlay = ({ playback, onClose, onLaunchOffer }) => {
   const progressPct = duration > 0 ? (progress / duration) * 100 : 0;
   const providerId = playback?.offer?.provider_id || provider?.provider_id;
   const launchUrl = providerId ? buildTitleLaunchUrl(providerId, item.title, 'web') : '';
-  const launchApproved = Boolean(launchUrl) && (() => {
-    try {
-      const parsed = new URL(launchUrl);
-      const p = providerId ? PROVIDER_BY_ID[providerId] : null;
-      return p && p.approved_domains.includes(parsed.hostname.toLowerCase());
-    } catch {
-      return false;
-    }
-  })();
+  const launchApproved =
+    Boolean(launchUrl) &&
+    (() => {
+      try {
+        const parsed = new URL(launchUrl);
+        const p = providerId ? PROVIDER_BY_ID[providerId] : null;
+        return p && p.approved_domains.includes(parsed.hostname.toLowerCase());
+      } catch {
+        return false;
+      }
+    })();
 
   return (
     <div
@@ -162,36 +156,37 @@ const PlayerOverlay = ({ playback, onClose, onLaunchOffer }) => {
     >
       {/* Title bar */}
       <div
-        className={`absolute top-0 inset-x-0 z-20 px-4 sm:px-6 py-3 bg-gradient-to-b from-black/95 via-black/80 to-transparent flex items-center justify-between gap-3 transition-opacity duration-200 ${
+        className={`absolute top-0 inset-x-0 z-20 px-4 sm:px-6 py-4 bg-gradient-to-b from-black/95 via-black/75 to-transparent flex items-center justify-between gap-3 transition-opacity duration-200 ${
           controlsVisible ? 'opacity-100' : 'opacity-0 pointer-events-none'
         }`}
       >
         <div className="min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
             <span
-              className={`px-2 py-0.5 rounded text-[10px] font-extrabold uppercase border ${
+              className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase border ${
                 isDirect
                   ? 'bg-emerald-500/20 border-emerald-400/40 text-emerald-300'
-                  : 'bg-sky-500/20 border-sky-400/40 text-sky-300'
+                  : 'bg-[#e50914]/20 border-[#e50914]/40 text-red-200'
               }`}
             >
-              {isDirect ? 'Playing in Streamlify' : 'Official Trailer'}
+              {isDirect ? 'Playing in Streamallfy' : 'Official Trailer'}
             </span>
             {isDirect && stream.license && (
-              <span className="px-2 py-0.5 rounded bg-black/60 border border-white/15 text-[10px] font-bold text-slate-300">
+              <span className="px-2.5 py-0.5 rounded-full bg-white/10 border border-white/15 text-[10px] font-semibold text-zinc-200">
                 {stream.license}
               </span>
             )}
           </div>
-          <h2 className="text-sm sm:text-base font-extrabold text-white mt-1 truncate">
-            {item.title} <span className="font-normal text-slate-400">{item.releaseYear ? `(${item.releaseYear})` : ''}</span>
+          <h2 className="text-sm sm:text-base font-bold text-white mt-1.5 truncate">
+            {item.title}{' '}
+            <span className="font-normal text-zinc-400">{item.releaseYear ? `(${item.releaseYear})` : ''}</span>
           </h2>
         </div>
         <button
           type="button"
           onClick={onClose}
           aria-label="Close Player"
-          className="min-h-[44px] min-w-[44px] flex-shrink-0 rounded-full bg-black/75 hover:bg-black border border-white/20 text-white flex items-center justify-center cursor-pointer"
+          className="min-h-[44px] min-w-[44px] flex-shrink-0 rounded-full bg-black/70 hover:bg-black border border-white/20 text-white flex items-center justify-center cursor-pointer transition-colors"
         >
           <SvgIcon name="x" className="w-5 h-5" />
         </button>
@@ -225,7 +220,7 @@ const PlayerOverlay = ({ playback, onClose, onLaunchOffer }) => {
           />
         </div>
       ) : (
-        <div className="flex-1 flex flex-col items-center justify-center">
+        <div className="flex-1 flex flex-col items-center justify-center p-4">
           <div className="w-full max-w-5xl aspect-video">
             <iframe
               key={trailerKey}
@@ -233,7 +228,7 @@ const PlayerOverlay = ({ playback, onClose, onLaunchOffer }) => {
               title={`${item.title} trailer`}
               allow="autoplay; encrypted-media; fullscreen"
               allowFullScreen
-              className="w-full h-full rounded-xl"
+              className="w-full h-full rounded-2xl ring-1 ring-white/10"
             />
           </div>
         </div>
@@ -242,12 +237,12 @@ const PlayerOverlay = ({ playback, onClose, onLaunchOffer }) => {
       {/* Control bar (direct streams only) */}
       {isDirect && (
         <div
-          className={`absolute bottom-0 inset-x-0 z-20 px-4 sm:px-6 pb-4 pt-10 bg-gradient-to-t from-black/95 via-black/70 to-transparent transition-opacity duration-200 ${
+          className={`absolute bottom-0 inset-x-0 z-20 px-4 sm:px-6 pb-5 pt-12 bg-gradient-to-t from-black/95 via-black/75 to-transparent transition-opacity duration-200 ${
             controlsVisible ? 'opacity-100' : 'opacity-0 pointer-events-none'
           }`}
         >
           {error && (
-            <div className="mb-3 px-3 py-2 rounded-xl bg-rose-950/70 border border-rose-500/40 text-xs text-rose-200">
+            <div className="mb-3 px-3.5 py-2.5 rounded-xl bg-rose-950/75 border border-rose-500/40 text-xs text-rose-200">
               {error}
             </div>
           )}
@@ -271,10 +266,10 @@ const PlayerOverlay = ({ playback, onClose, onLaunchOffer }) => {
               if (e.key === 'ArrowRight') seek(10);
               if (e.key === 'ArrowLeft') seek(-10);
             }}
-            className="h-2 w-full rounded-full bg-white/20 cursor-pointer mb-3"
+            className="h-2 w-full rounded-full bg-white/20 cursor-pointer mb-3.5 overflow-hidden"
           >
             <div
-              className="h-2 rounded-full bg-gradient-to-r from-blue-500 to-violet-500 pointer-events-none"
+              className="h-2 rounded-full bg-[#e50914] pointer-events-none"
               style={{ width: `${progressPct}%` }}
             />
           </div>
@@ -293,9 +288,9 @@ const PlayerOverlay = ({ playback, onClose, onLaunchOffer }) => {
                 type="button"
                 onClick={togglePlay}
                 aria-label={playing ? 'Pause' : 'Play'}
-                className="min-h-[56px] min-w-[56px] flex items-center justify-center rounded-full bg-white text-black hover:bg-slate-200 cursor-pointer"
+                className="min-h-[52px] min-w-[52px] flex items-center justify-center rounded-full bg-white text-black hover:bg-zinc-200 cursor-pointer transition-colors"
               >
-                <SvgIcon name={playing ? 'pause' : 'play'} className={playing ? 'w-4 h-4' : 'w-5 h-5'} filled />
+                <SvgIcon name={playing ? 'pause' : 'play'} className={playing ? 'w-4 h-4' : 'w-5 h-5 ml-0.5'} filled />
               </button>
               <button
                 type="button"
@@ -305,7 +300,7 @@ const PlayerOverlay = ({ playback, onClose, onLaunchOffer }) => {
               >
                 <SvgIcon name="chevronRight" className="w-5 h-5" />
               </button>
-              <span className="text-xs font-mono text-slate-200 tabular-nums ml-1">
+              <span className="text-xs font-mono text-zinc-200 tabular-nums ml-1">
                 {formatTime(progress)} / {formatTime(duration)}
               </span>
             </div>
@@ -328,36 +323,35 @@ const PlayerOverlay = ({ playback, onClose, onLaunchOffer }) => {
                   }
                 }}
                 aria-label="Volume"
-                className="w-20 sm:w-24 accent-sky-400"
+                className="w-20 sm:w-24"
               />
               <button
                 type="button"
                 onClick={toggleFullscreen}
                 aria-label={isFullscreen ? 'Exit full screen' : 'Enter full screen'}
-                className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-[10px] font-bold cursor-pointer"
+                className="min-h-[44px] px-3 flex items-center justify-center rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-[11px] font-semibold cursor-pointer"
               >
                 {isFullscreen ? 'Exit Full' : 'Full Screen'}
               </button>
             </div>
           </div>
 
-          <p className="text-[10px] text-slate-400 mt-3 font-mono">
+          <p className="text-[10px] text-zinc-400 mt-3 font-mono">
             {stream.attribution} · Space/K play · ←/→ seek 10s · F full screen · M mute · Esc close
           </p>
         </div>
       )}
 
-      {/* Trailer-mode footer: launch on provider */}
+      {/* Trailer-mode footer */}
       {isTrailer && (
         <div
           className={`absolute bottom-0 inset-x-0 z-20 px-4 sm:px-6 pb-5 pt-10 bg-gradient-to-t from-black/95 to-transparent transition-opacity duration-200 ${
             controlsVisible ? 'opacity-100' : 'opacity-0 pointer-events-none'
           }`}
         >
-          <p className="text-xs text-slate-300 max-w-3xl mb-3">
-            Full title streams on {provider?.name || 'your service'} are DRM-protected and can only play in
-            their certified player. The button below opens {provider?.name || 'the service'} with this exact
-            title pre-loaded — one tap from playing.
+          <p className="text-xs text-zinc-300 max-w-3xl mb-3">
+            Full title streams on {provider?.name || 'your service'} are DRM-protected and play in their certified
+            player. Open {provider?.name || 'the service'} with this title pre-loaded below.
           </p>
           <div className="flex flex-wrap items-center gap-2">
             {launchApproved ? (
@@ -366,7 +360,7 @@ const PlayerOverlay = ({ playback, onClose, onLaunchOffer }) => {
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={onClose}
-                className="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-violet-600 hover:from-blue-500 hover:to-violet-500 text-xs font-bold text-white cursor-pointer"
+                className="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#e50914] hover:bg-[#f6121d] text-xs font-bold text-white cursor-pointer transition-colors"
               >
                 <SvgIcon name="play" className="w-4 h-4" filled />
                 <span>Watch &ldquo;{item.title}&rdquo; on {provider.name}</span>

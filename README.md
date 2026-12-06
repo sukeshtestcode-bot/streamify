@@ -1,6 +1,6 @@
-# Streamlify — One App. Every Stream.
+# Streamallfy — One App. Every Stream.
 
-A US streaming discovery, watchlist, and subscription-management web app built with React + Vite + Tailwind CSS. Zero external UI dependencies (inline SVG icon set, gradient poster artwork).
+A US streaming discovery, watchlist, and subscription-management web app built with React + Vite + Tailwind CSS. Zero external UI dependencies (inline SVG icon set, verified poster artwork & official trailers).
 
 ## Project Structure
 

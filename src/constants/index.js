@@ -30,12 +30,18 @@ export const SUPPORTED_CURRENCIES = [
   { code: 'GBP', symbol: '£' },
 ];
 
-export const NAV_DESTINATIONS = (watchlistCount) => [
-  { id: 'HOME', label: 'Home', icon: 'home' },
-  { id: 'SEARCH', label: 'Search', icon: 'search' },
-  { id: 'AI ASSISTANT', label: 'AI Assistant', icon: 'sparkles' },
-  { id: 'MY LIST', label: 'My List', icon: 'bookmark', badge: watchlistCount },
-  { id: 'PROFILE', label: 'Profile', icon: 'user' },
-];
+export const NAV_DESTINATIONS = (watchlistCount, role = 'member') => {
+  const items = [
+    { id: 'HOME', label: 'Home', icon: 'home' },
+    { id: 'SEARCH', label: 'Search', icon: 'search' },
+    { id: 'AI ASSISTANT', label: 'AI Assistant', icon: 'sparkles' },
+    { id: 'MY LIST', label: 'My List', icon: 'bookmark', badge: watchlistCount },
+    { id: 'PROFILE', label: 'Profile', icon: 'user' },
+  ];
+  if (role === 'admin') {
+    items.push({ id: 'ADMIN', label: 'Admin', icon: 'shield' });
+  }
+  return items;
+};
 
 export const PAGE_SIZE = 8;

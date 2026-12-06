@@ -51,11 +51,13 @@ export function tmdbGenresToOurs(genreIds = []) {
 
 export function posterUrl(path, size = 'w342') {
   if (!path) return null;
+  if (path.startsWith('http://') || path.startsWith('https://')) return path;
   return `${TMDB_IMAGE_BASE}${size}${path}`;
 }
 
 export function backdropUrl(path, size = 'w780') {
   if (!path) return null;
+  if (path.startsWith('http://') || path.startsWith('https://')) return path;
   return `${TMDB_IMAGE_BASE}${size}${path}`;
 }
 

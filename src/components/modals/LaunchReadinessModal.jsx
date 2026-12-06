@@ -21,7 +21,7 @@ const LaunchReadinessModal = ({
   onNotify,
 }) => {
   const [hubTab, setHubTab] = useState('audit');
-  const [deepLinkInput, setDeepLinkInput] = useState('streamlify://title/demo-orbital-horizon');
+  const [deepLinkInput, setDeepLinkInput] = useState('streamallfy://title/tmdb:tv:66732');
   const [deepLinkResult, setDeepLinkResult] = useState(null);
   const [auditResults, setAuditResults] = useState(null);
 
@@ -30,19 +30,19 @@ const LaunchReadinessModal = ({
   if (!isOpen) return null;
 
   const runFullLaunchAudit = () => {
-    const authOk = isAuthorizedMobileAuthRedirect('streamlify://auth/callback?code=pkce_sample_123');
+    const authOk = isAuthorizedMobileAuthRedirect('streamallfy://auth/callback?code=pkce_sample_123');
     const authBlocked = !isAuthorizedMobileAuthRedirect('https://evil.example.com/auth/callback');
-    const titleLink = parseStreamlifyDeepLink('streamlify://title/demo-orbital-horizon');
-    const watchLink = parseStreamlifyDeepLink('https://app.streamlify.tv/watch/netflix/demo-orbital-horizon');
+    const titleLink = parseStreamlifyDeepLink('streamallfy://title/tmdb:tv:66732');
+    const watchLink = parseStreamlifyDeepLink('https://app.streamallfy.tv/watch/netflix/tmdb:tv:66732');
     const approvedProvider = isApprovedProviderOutboundUrl('https://www.netflix.com/', 'netflix');
     const blockedProvider = !isApprovedProviderOutboundUrl('http://phishing-netflix.example.com/', 'netflix');
     const secretBlocked = !inspectFrontendSecretSecurity('sk-proj-testsecretkey1234567890').safe;
 
     setAuditResults([
       {
-        name: 'Mobile OAuth Redirect Allowlist (streamlify://auth/callback)',
+        name: 'Mobile OAuth Redirect Allowlist (streamallfy://auth/callback)',
         pass: authOk && authBlocked,
-        detail: 'Allows streamlify://auth/callback & https://app.streamlify.tv/auth/callback; blocks untrusted origins.',
+        detail: 'Allows streamallfy://auth/callback & https://app.streamallfy.tv/auth/callback; blocks untrusted origins.',
       },
       {
         name: 'Universal Link & Custom Scheme Deep Link Parser',
@@ -51,7 +51,7 @@ const LaunchReadinessModal = ({
           titleLink.action === 'OPEN_TITLE' &&
           watchLink.valid &&
           watchLink.action === 'WATCH_PROVIDER',
-        detail: 'Routes streamlify://title/:id, streamlify://watch/:provider/:id, and https://app.streamlify.tv/...',
+        detail: 'Routes streamallfy://title/:id, streamallfy://watch/:provider/:id, and https://app.streamallfy.tv/...',
       },
       {
         name: 'External Provider Launch & HTTPS Domain Allowlist',
@@ -85,22 +85,22 @@ const LaunchReadinessModal = ({
       aria-modal="true"
       aria-label="Production Launch Readiness Hub"
       onClick={onClose}
-      className="fixed inset-0 z-[10002] flex items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-md overflow-y-auto"
+      className="fixed inset-0 z-[10002] flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md overflow-y-auto"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-4xl rounded-3xl bg-[#0D1326] border border-slate-700 p-5 sm:p-6 space-y-5 shadow-2xl text-slate-100 my-auto"
+        className="w-full max-w-4xl rounded-2xl bg-[#121216] border border-white/10 p-5 sm:p-6 space-y-5 shadow-2xl text-zinc-100 my-auto animate-fade-in"
       >
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-violet-600 flex items-center justify-center">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#e50914] to-rose-700 flex items-center justify-center">
               <SvgIcon name="rocket" className="w-4 h-4 text-white" />
             </div>
             <div>
-              <h2 className="text-base sm:text-lg font-black text-white">
-                STREAMLIFY — Phase 7 Production Launch Readiness Hub
+              <h2 className="text-base sm:text-lg font-extrabold text-white tracking-tight">
+                Streamallfy — Launch Readiness &amp; Compliance Hub
               </h2>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[11px] text-zinc-400">
                 Web, iOS (Capacitor 8 / React Native), Android, Privacy Compliance &amp; Store Submission Audit
               </p>
             </div>
@@ -109,7 +109,7 @@ const LaunchReadinessModal = ({
             type="button"
             onClick={onClose}
             aria-label="Close Launch Readiness Hub"
-            className="min-h-[44px] min-w-[44px] rounded-full bg-slate-900 border border-slate-700 text-slate-300 flex items-center justify-center cursor-pointer"
+            className="min-h-[44px] min-w-[44px] rounded-full bg-white/[0.06] hover:bg-white/10 border border-white/10 text-zinc-300 flex items-center justify-center cursor-pointer transition-colors"
           >
             <SvgIcon name="x" className="w-4 h-4" />
           </button>
@@ -126,10 +126,10 @@ const LaunchReadinessModal = ({
               key={t.id}
               type="button"
               onClick={() => setHubTab(t.id)}
-              className={`min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-bold border cursor-pointer ${
+              className={`min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-semibold border cursor-pointer transition-colors ${
                 hubTab === t.id
-                  ? 'bg-blue-600 border-sky-400 text-white'
-                  : 'bg-[#060913] border-slate-800 text-slate-300 hover:border-slate-700'
+                  ? 'bg-white border-white text-black'
+                  : 'bg-[#09090b] border-white/[0.08] text-zinc-300 hover:bg-[#18181d]'
               }`}
             >
               {t.label}
@@ -140,20 +140,20 @@ const LaunchReadinessModal = ({
         <div className="max-h-[65vh] overflow-y-auto space-y-4 pr-1">
           {hubTab === 'audit' && (
             <div className="space-y-4">
-              <div className="p-4 rounded-2xl bg-[#060913] border border-slate-800 space-y-3">
+              <div className="p-4 rounded-2xl bg-[#09090b] border border-white/[0.08] space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <h3 className="text-xs font-extrabold uppercase tracking-wider text-sky-400">
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-200">
                       Automated Web, iOS &amp; Android Workflow Verification
                     </h3>
-                    <p className="text-xs text-slate-400 mt-0.5">
+                    <p className="text-xs text-zinc-400 mt-0.5">
                       Verifies mobile OAuth redirects, deep link parsing, provider domain security, consent-gated analytics, and touch accessibility.
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={runFullLaunchAudit}
-                    className="min-h-[44px] px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-violet-600 text-xs font-extrabold text-white cursor-pointer"
+                    className="min-h-[44px] px-4 py-2 rounded-xl bg-[#e50914] hover:bg-[#f6121d] text-xs font-bold text-white cursor-pointer transition-colors"
                   >
                     Run Full Workflow Audit
                   </button>
@@ -164,17 +164,17 @@ const LaunchReadinessModal = ({
                     {auditResults.map((res, idx) => (
                       <div
                         key={idx}
-                        className="p-3 rounded-xl bg-[#0D1326] border border-slate-800 flex items-start justify-between gap-3"
+                        className="p-3 rounded-xl bg-[#121216] border border-white/[0.07] flex items-start justify-between gap-3"
                       >
                         <div>
                           <div className="text-xs font-bold text-white">{res.name}</div>
-                          <div className="text-[11px] text-slate-400 mt-0.5">{res.detail}</div>
+                          <div className="text-[11px] text-zinc-400 mt-0.5">{res.detail}</div>
                         </div>
                         <span
-                          className={`px-2 py-0.5 rounded text-[10px] font-extrabold uppercase ${
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
                             res.pass
-                              ? 'bg-emerald-500/20 border border-emerald-400/40 text-emerald-300'
-                              : 'bg-rose-500/20 border border-rose-400/40 text-rose-300'
+                              ? 'bg-emerald-500/15 border border-emerald-400/40 text-emerald-300'
+                              : 'bg-rose-500/15 border border-rose-400/40 text-rose-300'
                           }`}
                         >
                           {res.pass ? 'PASS' : 'FAIL'}
@@ -185,23 +185,23 @@ const LaunchReadinessModal = ({
                 )}
               </div>
 
-              <div className="p-4 rounded-2xl bg-[#060913] border border-slate-800 space-y-3">
-                <h3 className="text-xs font-extrabold uppercase tracking-wider text-violet-300">
+              <div className="p-4 rounded-2xl bg-[#09090b] border border-white/[0.08] space-y-3">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-200">
                   Interactive Deep Link &amp; Mobile Auth Redirect Tester
                 </h3>
                 <div className="flex flex-wrap gap-1.5">
                   {[
-                    'streamlify://title/demo-orbital-horizon',
-                    'streamlify://watch/netflix/demo-orbital-horizon',
-                    'streamlify://auth/callback?code=pkce_verified_session',
-                    'https://app.streamlify.tv/title/tmdb:movie:579974',
-                    'streamlify://delete-account',
+                    'streamallfy://title/tmdb:tv:66732',
+                    'streamallfy://watch/netflix/tmdb:tv:66732',
+                    'streamallfy://auth/callback?code=pkce_verified_session',
+                    'https://app.streamallfy.tv/title/tmdb:movie:579974',
+                    'streamallfy://delete-account',
                   ].map((sample) => (
                     <button
                       key={sample}
                       type="button"
                       onClick={() => setDeepLinkInput(sample)}
-                      className="px-2.5 py-1.5 rounded-lg bg-[#0D1326] hover:bg-slate-800 border border-slate-800 text-[11px] font-mono text-sky-300 cursor-pointer"
+                      className="px-2.5 py-1.5 rounded-lg bg-[#121216] hover:bg-[#18181d] border border-white/[0.08] text-[11px] font-mono text-zinc-300 cursor-pointer"
                     >
                       {sample}
                     </button>
@@ -213,7 +213,7 @@ const LaunchReadinessModal = ({
                     value={deepLinkInput}
                     onChange={(e) => setDeepLinkInput(e.target.value)}
                     aria-label="Deep Link URI"
-                    className="flex-1 min-h-[44px] rounded-xl bg-[#0D1326] border border-slate-800 px-3 py-2 text-xs font-mono text-white"
+                    className="flex-1 min-h-[44px] rounded-xl bg-[#121216] border border-white/10 px-3 py-2 text-xs font-mono text-white outline-none"
                   />
                   <button
                     type="button"
@@ -224,7 +224,7 @@ const LaunchReadinessModal = ({
                         onTriggerDeepLink(parsed);
                       }
                     }}
-                    className="min-h-[44px] px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white cursor-pointer"
+                    className="min-h-[44px] px-4 py-2 rounded-xl bg-white hover:bg-zinc-200 text-xs font-bold text-black cursor-pointer transition-colors"
                   >
                     Simulate Deep Link
                   </button>
@@ -233,8 +233,8 @@ const LaunchReadinessModal = ({
                   <div
                     className={`p-3 rounded-xl border text-xs ${
                       deepLinkResult.valid
-                        ? 'bg-emerald-950/35 border-emerald-500/40 text-emerald-200'
-                        : 'bg-rose-950/35 border-rose-500/40 text-rose-200'
+                        ? 'bg-emerald-950/30 border-emerald-500/35 text-emerald-200'
+                        : 'bg-rose-950/30 border-rose-500/35 text-rose-200'
                     }`}
                   >
                     {deepLinkResult.valid ? deepLinkResult.summary : deepLinkResult.reason}
@@ -242,13 +242,13 @@ const LaunchReadinessModal = ({
                 )}
               </div>
 
-              <div className="p-4 rounded-2xl bg-[#060913] border border-slate-800 space-y-3">
+              <div className="p-4 rounded-2xl bg-[#09090b] border border-white/[0.08] space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <h3 className="text-xs font-extrabold uppercase tracking-wider text-emerald-300">
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-300">
                       Consent-Gated Analytics &amp; Privacy Controls
                     </h3>
-                    <p className="text-[11px] text-slate-400">
+                    <p className="text-[11px] text-zinc-400">
                       Zero telemetry events are captured unless explicit opt-in consent is enabled.
                     </p>
                   </div>
@@ -256,16 +256,16 @@ const LaunchReadinessModal = ({
                     type="button"
                     onClick={onToggleAnalyticsConsent}
                     aria-pressed={analyticsConsent}
-                    className={`min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-bold border cursor-pointer ${
+                    className={`min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-semibold border cursor-pointer ${
                       analyticsConsent
-                        ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200'
-                        : 'bg-slate-900 border-slate-700 text-slate-300'
+                        ? 'bg-emerald-500/15 border-emerald-400/50 text-emerald-300'
+                        : 'bg-[#121216] border-white/10 text-zinc-300'
                     }`}
                   >
                     {analyticsConsent ? 'Analytics Consent: OPTED IN' : 'Analytics Consent: OPTED OUT'}
                   </button>
                 </div>
-                <div className="text-[11px] font-mono text-slate-400 bg-[#0D1326] p-3 rounded-xl border border-slate-800 max-h-28 overflow-y-auto">
+                <div className="text-[11px] font-mono text-zinc-400 bg-[#121216] p-3 rounded-xl border border-white/[0.07] max-h-28 overflow-y-auto">
                   {analyticsEvents.length === 0
                     ? 'No analytics events recorded.'
                     : analyticsEvents.map((ev, i) => (
@@ -281,25 +281,25 @@ const LaunchReadinessModal = ({
           {hubTab === 'mobile' && (
             <div className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <div className="p-4 rounded-2xl bg-[#060913] border border-sky-500/40 space-y-2">
-                  <span className="px-2 py-0.5 rounded bg-sky-500/20 text-[10px] font-extrabold text-sky-300">
+                <div className="p-4 rounded-2xl bg-[#09090b] border border-white/[0.08] space-y-2">
+                  <span className="px-2 py-0.5 rounded-full bg-white/10 text-[10px] font-bold text-white">
                     RECOMMENDED IMMEDIATE PATH
                   </span>
-                  <h3 className="text-sm font-extrabold text-white">Capacitor 8 Packaging (iOS &amp; Android)</h3>
-                  <ul className="text-xs text-slate-300 space-y-1.5 list-disc pl-4">
+                  <h3 className="text-sm font-bold text-white">Capacitor 8 Packaging (iOS &amp; Android)</h3>
+                  <ul className="text-xs text-zinc-300 space-y-1.5 list-disc pl-4">
                     <li>Packages the existing React + Tailwind web app directly into native Xcode (iOS 15.0+) and Android Studio (Target SDK 36 / Android 16) shells.</li>
-                    <li>Uses <code>@capacitor/app</code> (<code>appUrlOpen</code>) for <code>streamlify://auth/callback</code> and Universal/App Links.</li>
+                    <li>Uses <code>@capacitor/app</code> (<code>appUrlOpen</code>) for <code>streamallfy://auth/callback</code> and Universal/App Links.</li>
                     <li>Uses <code>@capacitor/browser</code> (SFSafariViewController / Chrome Custom Tabs) for provider handoffs and OAuth flows.</li>
                     <li>Requires hosting <code>/.well-known/apple-app-site-association</code> and <code>/.well-known/assetlinks.json</code> over HTTPS.</li>
                   </ul>
                 </div>
 
-                <div className="p-4 rounded-2xl bg-[#060913] border border-violet-500/40 space-y-2">
-                  <span className="px-2 py-0.5 rounded bg-violet-500/20 text-[10px] font-extrabold text-violet-300">
+                <div className="p-4 rounded-2xl bg-[#09090b] border border-white/[0.08] space-y-2">
+                  <span className="px-2 py-0.5 rounded-full bg-white/10 text-[10px] font-bold text-zinc-300">
                     NATIVE RN MIGRATION GUIDE
                   </span>
-                  <h3 className="text-sm font-extrabold text-white">React Native Implementation Changes</h3>
-                  <ul className="text-xs text-slate-300 space-y-1.5 list-disc pl-4">
+                  <h3 className="text-sm font-bold text-white">React Native Implementation Changes</h3>
+                  <ul className="text-xs text-zinc-300 space-y-1.5 list-disc pl-4">
                     <li>Replace DOM elements (<code>div</code>, <code>button</code>, HTML <code>svg</code>) with <code>View</code>, <code>Pressable</code>, <code>Text</code>, and <code>react-native-svg</code>.</li>
                     <li>Replace Tailwind web classes with <code>NativeWind</code> or <code>StyleSheet.create</code> + <code>react-native-safe-area-context</code>.</li>
                     <li>Replace <code>localStorage</code> with <code>expo-secure-store</code> / <code>react-native-mmkv</code> for Supabase session tokens.</li>
@@ -308,9 +308,9 @@ const LaunchReadinessModal = ({
                 </div>
               </div>
 
-              <div className="p-4 rounded-2xl bg-[#060913] border border-slate-800 space-y-2">
-                <div className="text-xs font-extrabold text-white">Capacitor 8 Production Configuration (capacitor.config.ts)</div>
-                <pre className="text-[11px] font-mono text-sky-200 bg-[#0D1326] p-3 rounded-xl border border-slate-800 overflow-x-auto">
+              <div className="p-4 rounded-2xl bg-[#09090b] border border-white/[0.08] space-y-2">
+                <div className="text-xs font-bold text-white">Capacitor 8 Production Configuration (capacitor.config.ts)</div>
+                <pre className="text-[11px] font-mono text-zinc-300 bg-[#121216] p-3 rounded-xl border border-white/[0.07] overflow-x-auto">
                   {CAPACITOR_CONFIG_BLUEPRINT}
                 </pre>
               </div>
@@ -319,30 +319,30 @@ const LaunchReadinessModal = ({
 
           {hubTab === 'deploy' && (
             <div className="space-y-4">
-              <div className="p-4 rounded-2xl bg-[#060913] border border-slate-800 space-y-2">
-                <h3 className="text-xs font-extrabold uppercase tracking-wider text-sky-400">
+              <div className="p-4 rounded-2xl bg-[#09090b] border border-white/[0.08] space-y-2">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-200">
                   Production Environment Variables (.env.production)
                 </h3>
-                <pre className="text-[11px] font-mono text-emerald-200 bg-[#0D1326] p-3 rounded-xl border border-slate-800 overflow-x-auto">
+                <pre className="text-[11px] font-mono text-emerald-200 bg-[#121216] p-3 rounded-xl border border-white/[0.07] overflow-x-auto">
                   {ENV_PRODUCTION_TEMPLATE}
                 </pre>
               </div>
 
-              <div className="p-4 rounded-2xl bg-[#060913] border border-slate-800 space-y-2">
-                <h3 className="text-xs font-extrabold uppercase tracking-wider text-violet-300">
+              <div className="p-4 rounded-2xl bg-[#09090b] border border-white/[0.08] space-y-2">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-200">
                   Supabase Production Migration &amp; Security Rules
                 </h3>
-                <ol className="text-xs text-slate-300 space-y-1.5 list-decimal pl-4">
+                <ol className="text-xs text-zinc-300 space-y-1.5 list-decimal pl-4">
                   <li>Apply versioned SQL migrations via <code>supabase db push</code> with RLS enabled on all 17 user and catalog tables.</li>
-                  <li>Add <code>https://app.streamlify.tv/**</code> and <code>streamlify://auth/callback</code> to Supabase Auth Redirect URLs.</li>
+                  <li>Add <code>https://app.streamallfy.tv/**</code> and <code>streamallfy://auth/callback</code> to Supabase Auth Redirect URLs.</li>
                   <li>Deploy Edge Functions: <code>tmdb-proxy</code>, <code>availability-proxy</code>, <code>openai-assistant</code>, and <code>delete-account</code>.</li>
                   <li>Enforce server-side rate limiting (15 req/min per user JWT) and domain-allowlisted outbound provider links.</li>
                 </ol>
               </div>
 
-              <div className="p-4 rounded-2xl bg-[#060913] border border-slate-800 space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-extrabold text-rose-300">
+              <div className="p-4 rounded-2xl bg-[#09090b] border border-white/[0.08] space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-bold text-rose-300">
                     Account Deletion Edge Function (supabase/functions/delete-account/index.ts)
                   </span>
                   <button
@@ -351,12 +351,12 @@ const LaunchReadinessModal = ({
                       onClose();
                       onOpenAccountDeletion();
                     }}
-                    className="px-3 py-1.5 rounded-lg bg-rose-600/25 border border-rose-500/40 text-[11px] font-bold text-rose-200 cursor-pointer"
+                    className="px-3 py-1.5 rounded-lg bg-rose-600/20 border border-rose-500/40 text-[11px] font-bold text-rose-200 cursor-pointer"
                   >
                     Test Account Deletion Flow
                   </button>
                 </div>
-                <pre className="text-[11px] font-mono text-slate-300 bg-[#0D1326] p-3 rounded-xl border border-slate-800 overflow-x-auto">
+                <pre className="text-[11px] font-mono text-zinc-300 bg-[#121216] p-3 rounded-xl border border-white/[0.07] overflow-x-auto">
                   {DELETE_ACCOUNT_EDGE_FN}
                 </pre>
               </div>
@@ -365,52 +365,52 @@ const LaunchReadinessModal = ({
 
           {hubTab === 'stores' && (
             <div className="space-y-4">
-              <div className="p-4 rounded-2xl bg-amber-950/35 border border-amber-500/45 text-xs text-amber-200">
-                <strong>Compliance Gate Notice:</strong> Streamlify does <em>not</em> claim Apple App Store or Google Play production readiness until physical iOS/Android device testing, Apple Universal Links / Android App Links domain verification, and store review submissions are completed.
+              <div className="p-4 rounded-2xl bg-amber-950/25 border border-amber-500/35 text-xs text-amber-200">
+                <strong>Compliance Gate Notice:</strong> Streamallfy does <em>not</em> claim Apple App Store or Google Play production readiness until physical iOS/Android device testing, Apple Universal Links / Android App Links domain verification, and store review submissions are completed.
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <div className="p-4 rounded-2xl bg-[#060913] border border-slate-800 space-y-1.5">
-                  <h3 className="text-xs font-extrabold uppercase text-sky-300">Apple App Store Assets &amp; Privacy</h3>
-                  <ul className="text-xs text-slate-300 space-y-1 list-disc pl-4">
-                    <li>App Name: <strong>Streamlify — Every Stream</strong> (4+ / 12+ Content Discovery).</li>
+                <div className="p-4 rounded-2xl bg-[#09090b] border border-white/[0.08] space-y-1.5">
+                  <h3 className="text-xs font-bold uppercase text-zinc-200">Apple App Store Assets &amp; Privacy</h3>
+                  <ul className="text-xs text-zinc-300 space-y-1 list-disc pl-4">
+                    <li>App Name: <strong>Streamallfy — Every Stream</strong> (4+ / 12+ Content Discovery).</li>
                     <li>Required Screenshots: 6.9&quot; iPhone (1320×2868) &amp; 13&quot; iPad Pro (2064×2752).</li>
                     <li>App Privacy Nutrition Labels: Contact Info (Email), User Content (Watchlist/Subscriptions), Diagnostics (Opt-In Only).</li>
-                    <li>In-App Account Deletion (Guideline 5.1.1(v)): Implemented in Profile &amp; <code>streamlify://delete-account</code>.</li>
+                    <li>In-App Account Deletion (Guideline 5.1.1(v)): Implemented in Profile &amp; <code>streamallfy://delete-account</code>.</li>
                   </ul>
                 </div>
 
-                <div className="p-4 rounded-2xl bg-[#060913] border border-slate-800 space-y-1.5">
-                  <h3 className="text-xs font-extrabold uppercase text-emerald-300">Google Play Assets &amp; Data Safety</h3>
-                  <ul className="text-xs text-slate-300 space-y-1 list-disc pl-4">
+                <div className="p-4 rounded-2xl bg-[#09090b] border border-white/[0.08] space-y-1.5">
+                  <h3 className="text-xs font-bold uppercase text-emerald-300">Google Play Assets &amp; Data Safety</h3>
+                  <ul className="text-xs text-zinc-300 space-y-1 list-disc pl-4">
                     <li>Target API Level: Android 16 (API 36) with 1024×500 Feature Graphic &amp; 512×512 Icon.</li>
                     <li>Data Safety Form: Encrypted in transit (TLS 1.3), user-initiated deletion supported.</li>
-                    <li>External Web Account Deletion URL: <code>https://app.streamlify.tv/#/delete-account</code>.</li>
+                    <li>External Web Account Deletion URL: <code>https://app.streamallfy.tv/#/delete-account</code>.</li>
                     <li>Digital Asset Links: <code>/.well-known/assetlinks.json</code> signed with Play App Signing SHA-256.</li>
                   </ul>
                 </div>
               </div>
 
-              <div className="p-4 rounded-2xl bg-[#060913] border border-slate-800 space-y-2.5">
-                <h3 className="text-xs font-extrabold uppercase tracking-wider text-white">
+              <div className="p-4 rounded-2xl bg-[#09090b] border border-white/[0.08] space-y-2.5">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-white">
                   Launch Readiness Report: Completed, Incomplete &amp; Blocked Items
                 </h3>
                 <div className="space-y-2 text-xs">
-                  <div className="p-3 rounded-xl bg-emerald-950/25 border border-emerald-500/35">
+                  <div className="p-3 rounded-xl bg-emerald-950/20 border border-emerald-500/30">
                     <strong className="text-emerald-300">COMPLETED (Application Architecture &amp; Web):</strong>
-                    <p className="text-slate-300 mt-1">
+                    <p className="text-zinc-300 mt-1">
                       Responsive 5-tab UI with 44×44px touch targets &amp; safe-area insets, WCAG 2.1 AA skip link &amp; ARIA dialogs, debounced search, 5-state US availability with browser fallback, unified watchlist &amp; collections, user-entered subscription savings calculator, grounded AI assistant, consent-gated analytics, and in-app account deletion workflow.
                     </p>
                   </div>
-                  <div className="p-3 rounded-xl bg-amber-950/25 border border-amber-500/35">
+                  <div className="p-3 rounded-xl bg-amber-950/20 border border-amber-500/30">
                     <strong className="text-amber-300">INCOMPLETE (Requires Native Build Environments):</strong>
-                    <p className="text-slate-300 mt-1">
+                    <p className="text-zinc-300 mt-1">
                       Running <code>npx cap add ios</code> / <code>npx cap add android</code> on macOS Xcode 16+ and Android Studio, generating signed release IPAs/AABs, and capturing physical device screenshots.
                     </p>
                   </div>
-                  <div className="p-3 rounded-xl bg-rose-950/25 border border-rose-500/35">
+                  <div className="p-3 rounded-xl bg-rose-950/20 border border-rose-500/30">
                     <strong className="text-rose-300">BLOCKED (External Accounts, Domain &amp; Hardware Testing):</strong>
-                    <p className="text-slate-300 mt-1">
+                    <p className="text-zinc-300 mt-1">
                       Blocked pending production HTTPS domain DNS + SSL setup for <code>apple-app-site-association</code> &amp; <code>assetlinks.json</code>, active Apple Developer ($99/yr) &amp; Google Play Console ($25) enrollment, live Supabase/TMDB/OpenAI production secret provisioning, and physical iOS/Android device verification.
                     </p>
                   </div>

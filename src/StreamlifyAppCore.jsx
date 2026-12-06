@@ -1,37 +1,51 @@
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { NAV_DESTINATIONS } from './constants/index.js';
 
-// ── Migrate localStorage keys from old "streamify_*" to "streamlify_*" ──────
+// ── Migrate localStorage keys from old "streamify_*" / "streamlify_*" to "streamallfy_*" ──────
 (function migrateStorageKeys() {
-  const pairs = [
-    ['streamify_providers_v7', 'streamlify_providers_v7'],
-    ['streamify_watchlist_v7', 'streamlify_watchlist_v7'],
-    ['streamify_collections_v7', 'streamlify_collections_v7'],
-    ['streamify_subs_v7', 'streamlify_subs_v7'],
-    ['streamify_analytics_consent_v7', 'streamlify_analytics_consent_v7'],
-    ['streamify_linked_accounts_v7', 'streamlify_linked_accounts_v7'],
+  const keys = [
+    ['streamify_providers_v7', 'streamlify_providers_v7', 'streamallfy_providers_v7'],
+    ['streamify_watchlist_v7', 'streamlify_watchlist_v7', 'streamallfy_watchlist_v7'],
+    ['streamify_collections_v7', 'streamlify_collections_v7', 'streamallfy_collections_v7'],
+    ['streamify_subs_v7', 'streamlify_subs_v7', 'streamallfy_subs_v7'],
+    ['streamify_analytics_consent_v7', 'streamlify_analytics_consent_v7', 'streamallfy_analytics_consent_v7'],
+    ['streamify_linked_accounts_v7', 'streamlify_linked_accounts_v7', 'streamallfy_linked_accounts_v7'],
   ];
   try {
-    pairs.forEach(([oldKey, newKey]) => {
-      const existing = localStorage.getItem(oldKey);
+    keys.forEach(([k1, k2, newKey]) => {
+      const existing = localStorage.getItem(k2) ?? localStorage.getItem(k1);
       if (existing !== null && localStorage.getItem(newKey) === null) {
         localStorage.setItem(newKey, existing);
       }
-      localStorage.removeItem(oldKey);
+      localStorage.removeItem(k1);
+      localStorage.removeItem(k2);
     });
+    // Upgrade legacy demo watchlist IDs so posters and trailers display cleanly
+    const rawWatchlist = localStorage.getItem('streamallfy_watchlist_v7');
+    if (rawWatchlist) {
+      const parsed = JSON.parse(rawWatchlist);
+      if (Array.isArray(parsed)) {
+        const mapped = parsed.map((w) => {
+          if (w.media_id === 'demo-orbital-horizon') return { ...w, media_id: 'tmdb:tv:66732' };
+          if (w.media_id === 'demo-glass-harbor') return { ...w, media_id: 'tmdb:tv:95396', providers: ['apple'] };
+          return w;
+        });
+        localStorage.setItem('streamallfy_watchlist_v7', JSON.stringify(mapped));
+      }
+    }
   } catch {
     // Ignore storage errors
   }
 })();
+
 import { INITIAL_CATALOG } from './data/catalog.js';
 import { INITIAL_US_AVAILABILITY } from './data/usAvailability.js';
 import { PROVIDER_BY_ID } from './data/providerDirectory.js';
 import { calculateSubscriptionMetrics } from './services/subscriptionMetrics.js';
-import {
-  fetchTmdbVideos,
-  fetchTmdbTitleDetail,
-} from './services/dataSources.js';
+import { fetchTmdbVideos, fetchTmdbTitleDetail, isTmdbEnabled } from './services/dataSources.js';
+import { authApi, getStoredToken, setStoredToken } from './services/authApi.js';
 
+import LoginScreen from './components/auth/LoginScreen.jsx';
 import Sidebar from './components/layout/Sidebar.jsx';
 import Header from './components/layout/Header.jsx';
 import MobileNav from './components/layout/MobileNav.jsx';
@@ -40,26 +54,27 @@ import SearchScreen from './screens/SearchScreen.jsx';
 import AIAssistantScreen from './screens/AIAssistantScreen.jsx';
 import MyListScreen from './screens/MyListScreen.jsx';
 import ProfileScreen from './screens/ProfileScreen.jsx';
+import AdminScreen from './screens/AdminScreen.jsx';
 import TitleDetailModal from './components/modals/TitleDetailModal.jsx';
 import WatchNowLauncherModal from './components/modals/WatchNowLauncherModal.jsx';
 import AccountDeletionModal from './components/modals/AccountDeletionModal.jsx';
 import LaunchReadinessModal from './components/modals/LaunchReadinessModal.jsx';
 import ConfirmRemoveModal from './components/modals/ConfirmRemoveModal.jsx';
 import LinkAccountModal from './components/modals/LinkAccountModal.jsx';
-import LinkedAccountsPanel from './components/account/LinkedAccountsPanel.jsx';
 import PlayerOverlay from './components/player/PlayerOverlay.jsx';
+import SvgIcon from './components/common/SvgIcon.jsx';
 
 const DEFAULT_WATCHLIST = [
   {
-    media_id: 'demo-orbital-horizon',
+    media_id: 'tmdb:tv:66732',
     watch_status: 'want_to_watch',
     providers: ['netflix'],
     collection_ids: ['col-scifi'],
   },
   {
-    media_id: 'demo-glass-harbor',
+    media_id: 'tmdb:tv:95396',
     watch_status: 'completed',
-    providers: ['netflix', 'prime'],
+    providers: ['apple'],
     collection_ids: [],
   },
 ];
@@ -96,7 +111,7 @@ const DEFAULT_SUBSCRIPTIONS = [
 
 const DEFAULT_PROFILE = {
   displayName: 'Alex Mercer',
-  email: 'alex.mercer@streamlify.app',
+  email: 'alex.mercer@streamallfy.app',
   language: 'English (US)',
   familySafeMode: false,
 };
@@ -120,6 +135,8 @@ function readStorageObject(key, fallback) {
 }
 
 function StreamlifyAppCore() {
+  const [currentUser, setCurrentUser] = useState(null);
+  const [authChecking, setAuthChecking] = useState(true);
   const [activeTab, setActiveTab] = useState('HOME');
   const [toastMsg, setToastMsg] = useState('');
   const toastTimer = useRef(null);
@@ -133,7 +150,7 @@ function StreamlifyAppCore() {
   // Consent-Gated Analytics State (Opt-In Required)
   const [analyticsConsent, setAnalyticsConsent] = useState(() => {
     try {
-      return localStorage.getItem('streamlify_analytics_consent_v7') === 'true';
+      return localStorage.getItem('streamallfy_analytics_consent_v7') === 'true';
     } catch {
       return false;
     }
@@ -150,7 +167,7 @@ function StreamlifyAppCore() {
 
   useEffect(() => {
     try {
-      localStorage.setItem('streamlify_analytics_consent_v7', String(analyticsConsent));
+      localStorage.setItem('streamallfy_analytics_consent_v7', String(analyticsConsent));
     } catch {
       // Ignore storage errors
     }
@@ -166,7 +183,7 @@ function StreamlifyAppCore() {
 
   // Core User State
   const [subscribedProviders, setSubscribedProviders] = useState(() =>
-    readStorage('streamlify_providers_v7', ['netflix', 'prime', 'disney'])
+    readStorage('streamallfy_providers_v7', ['netflix', 'prime', 'disney'])
   );
 
   const [favoriteGenres, setFavoriteGenres] = useState(['Science Fiction', 'Thriller', 'Animation']);
@@ -174,33 +191,36 @@ function StreamlifyAppCore() {
 
   // Watchlist & Collections
   const [watchlistEntries, setWatchlistEntries] = useState(() =>
-    readStorage('streamlify_watchlist_v7', DEFAULT_WATCHLIST)
+    readStorage('streamallfy_watchlist_v7', DEFAULT_WATCHLIST)
   );
 
   const [collections, setCollections] = useState(() =>
-    readStorage('streamlify_collections_v7', DEFAULT_COLLECTIONS)
+    readStorage('streamallfy_collections_v7', DEFAULT_COLLECTIONS)
   );
 
   // User-Entered Subscriptions
   const [subscriptions, setSubscriptions] = useState(() =>
-    readStorage('streamlify_subs_v7', DEFAULT_SUBSCRIPTIONS)
+    readStorage('streamallfy_subs_v7', DEFAULT_SUBSCRIPTIONS)
   );
 
   // Linked streaming accounts (user-confirmed active plans; no credentials)
   const [linkedAccounts, setLinkedAccounts] = useState(() =>
-    readStorageObject('streamlify_linked_accounts_v7', {})
+    readStorageObject('streamallfy_linked_accounts_v7', {})
   );
+
+  // Cache dynamic items (such as live TMDB titles) so My List can resolve them
+  const [knownItemsMap, setKnownItemsMap] = useState({});
 
   // Active overlay for the Link Account dialog
   const [linkTargetProvider, setLinkTargetProvider] = useState(null);
 
   useEffect(() => {
     try {
-      localStorage.setItem('streamlify_providers_v7', JSON.stringify(subscribedProviders));
-      localStorage.setItem('streamlify_watchlist_v7', JSON.stringify(watchlistEntries));
-      localStorage.setItem('streamlify_collections_v7', JSON.stringify(collections));
-      localStorage.setItem('streamlify_subs_v7', JSON.stringify(subscriptions));
-      localStorage.setItem('streamlify_linked_accounts_v7', JSON.stringify(linkedAccounts));
+      localStorage.setItem('streamallfy_providers_v7', JSON.stringify(subscribedProviders));
+      localStorage.setItem('streamallfy_watchlist_v7', JSON.stringify(watchlistEntries));
+      localStorage.setItem('streamallfy_collections_v7', JSON.stringify(collections));
+      localStorage.setItem('streamallfy_subs_v7', JSON.stringify(subscriptions));
+      localStorage.setItem('streamallfy_linked_accounts_v7', JSON.stringify(linkedAccounts));
     } catch {
       // Ignore storage quota restrictions
     }
@@ -213,7 +233,7 @@ function StreamlifyAppCore() {
     setAvailabilityMap((prev) => ({ ...prev, ...newEntries }));
   }, []);
 
-  // In-app playback (open-license streams only)
+  // In-app playback (open-license streams or trailers)
   const [playbackState, setPlaybackState] = useState(null);
 
   // Active Overlay Modals
@@ -234,13 +254,26 @@ function StreamlifyAppCore() {
     }
   }, []);
 
+  // Quick Search keyboard shortcut (Cmd/Ctrl+K)
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setActiveTab('SEARCH');
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
   // Unified Open Detail Handler
   const handleOpenTitleDetail = useCallback(
     (itemOrId) => {
       if (!itemOrId) return;
       const resolved =
         typeof itemOrId === 'string'
-          ? INITIAL_CATALOG.find((c) => c.id === itemOrId) || {
+          ? INITIAL_CATALOG.find((c) => c.id === itemOrId) ||
+            knownItemsMap[itemOrId] || {
               id: itemOrId,
               title: `Catalog Record (${itemOrId})`,
               type: 'movie',
@@ -252,10 +285,13 @@ function StreamlifyAppCore() {
               castAndCrew: [],
             }
           : itemOrId;
+      if (resolved?.id && !INITIAL_CATALOG.some((c) => c.id === resolved.id)) {
+        setKnownItemsMap((prev) => ({ ...prev, [resolved.id]: resolved }));
+      }
       setSelectedTitle({ ...resolved });
       trackAnalyticsEvent('title_detail_viewed', resolved.id);
     },
-    [trackAnalyticsEvent]
+    [knownItemsMap, trackAnalyticsEvent]
   );
 
   // Deep Link & Hash Route Handler
@@ -301,7 +337,7 @@ function StreamlifyAppCore() {
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = url;
-          a.download = 'streamlify-account-export.json';
+          a.download = 'streamallfy-account-export.json';
           a.click();
           URL.revokeObjectURL(url);
         } catch {
@@ -318,17 +354,17 @@ function StreamlifyAppCore() {
       setAnalyticsConsent(false);
       setProfileInfo({
         displayName: 'Deleted User',
-        email: 'account-deleted@streamlify.app',
+        email: 'account-deleted@streamallfy.app',
         language: 'English (US)',
         familySafeMode: false,
       });
       try {
-        localStorage.removeItem('streamlify_providers_v7');
-        localStorage.removeItem('streamlify_watchlist_v7');
-        localStorage.removeItem('streamlify_collections_v7');
-        localStorage.removeItem('streamlify_subs_v7');
-        localStorage.removeItem('streamlify_linked_accounts_v7');
-        localStorage.removeItem('streamlify_analytics_consent_v7');
+        localStorage.removeItem('streamallfy_providers_v7');
+        localStorage.removeItem('streamallfy_watchlist_v7');
+        localStorage.removeItem('streamallfy_collections_v7');
+        localStorage.removeItem('streamallfy_subs_v7');
+        localStorage.removeItem('streamallfy_linked_accounts_v7');
+        localStorage.removeItem('streamallfy_analytics_consent_v7');
       } catch {
         // Ignore storage errors
       }
@@ -343,7 +379,7 @@ function StreamlifyAppCore() {
         const existing = prev[mediaId] || {
           state: 'unknown',
           region: 'US',
-          dataSource: 'Streamlify US Index',
+          dataSource: 'Streamallfy US Index',
           offers: [],
         };
         return {
@@ -371,6 +407,10 @@ function StreamlifyAppCore() {
       } else {
         const offers = availabilityMap[mediaId]?.offers || [];
         const subPids = offers.filter((o) => o.access_type === 'subscription').map((o) => o.provider_id);
+        const isStatic = INITIAL_CATALOG.some((c) => c.id === mediaId);
+        if (itemObj && !isStatic) {
+          setKnownItemsMap((prev) => ({ ...prev, [mediaId]: itemObj }));
+        }
         setWatchlistEntries((prev) => [
           {
             media_id: mediaId,
@@ -382,6 +422,7 @@ function StreamlifyAppCore() {
               listCollectionFilter !== 'WATCHED'
                 ? [listCollectionFilter]
                 : [],
+            ...(itemObj && !isStatic ? { itemSnapshot: itemObj } : {}),
           },
           ...prev,
         ]);
@@ -523,10 +564,7 @@ function StreamlifyAppCore() {
     [subscriptions]
   );
 
-  // In-app playback launcher:
-  //  - open-license / authorized streams play natively
-  //  - TMDB titles play their official YouTube trailer in-app,
-  //    with a handoff to the provider's player for the full title
+  // In-app playback launcher
   const handlePlayDirect = useCallback(
     async (item) => {
       if (!item) return;
@@ -537,7 +575,22 @@ function StreamlifyAppCore() {
         return;
       }
 
-      if (item.tmdbId) {
+      const resolveProviderAndOffer = () => {
+        const providerId = item._tmdbProvider || availabilityMap[item.id]?.offers?.[0]?.provider_id;
+        const provider = providerId ? PROVIDER_BY_ID[providerId] : null;
+        const offer =
+          availabilityMap[item.id]?.offers?.find((o) => o.provider_id === providerId) ||
+          (provider?.approved_domains?.[0]
+            ? {
+                provider_id: providerId,
+                access_type: 'subscription',
+                authorized_outbound_url: `https://${provider.approved_domains[0]}/`,
+              }
+            : null);
+        return { provider, offer };
+      };
+
+      if (isTmdbEnabled() && item.tmdbId) {
         setPlaybackState({ item, loading: true });
         try {
           const mediaType = item._mediaType || (item.type === 'series' ? 'tv' : 'movie');
@@ -546,7 +599,8 @@ function StreamlifyAppCore() {
             fetchTmdbTitleDetail(item.tmdbId, mediaType).catch(() => null),
           ]);
 
-          if (!trailer) {
+          const trailerKey = trailer?.key || item.trailerKey;
+          if (!trailerKey) {
             setPlaybackState(null);
             notify('No official trailer available for this title');
             return;
@@ -566,25 +620,27 @@ function StreamlifyAppCore() {
               }
             : item;
 
-          const providerId = item._tmdbProvider || availabilityMap[item.id]?.offers?.[0]?.provider_id;
-          const provider = providerId ? PROVIDER_BY_ID[providerId] : null;
-          const offer =
-            availabilityMap[item.id]?.offers?.find((o) => o.provider_id === providerId) ||
-            (provider?.approved_domains?.[0]
-              ? {
-                  provider_id: providerId,
-                  access_type: 'subscription',
-                  authorized_outbound_url: `https://${provider.approved_domains[0]}/`,
-                }
-              : null);
-
-          setPlaybackState({ item: enriched, trailerKey: trailer.key, provider, offer });
+          const { provider, offer } = resolveProviderAndOffer();
+          setPlaybackState({ item: enriched, trailerKey, provider, offer });
           trackAnalyticsEvent('trailer_playback_started', item.id);
-        } catch (err) {
-          setPlaybackState(null);
-          notify('Could not load the trailer — try again shortly');
+          return;
+        } catch {
+          if (!item.trailerKey) {
+            setPlaybackState(null);
+            notify('Could not load the trailer — try again shortly');
+            return;
+          }
         }
       }
+
+      if (item.trailerKey) {
+        const { provider, offer } = resolveProviderAndOffer();
+        setPlaybackState({ item, trailerKey: item.trailerKey, provider, offer });
+        trackAnalyticsEvent('trailer_playback_started', item.id);
+        return;
+      }
+
+      notify('No official trailer available for this title');
     },
     [availabilityMap, notify, trackAnalyticsEvent]
   );
@@ -599,15 +655,89 @@ function StreamlifyAppCore() {
     ? watchlistEntries.find((w) => w.media_id === selectedTitle.id) || null
     : null;
 
-  const navDestinations = NAV_DESTINATIONS(watchlistEntries.length);
+  const confirmRemoveTitle = confirmRemoveMediaId
+    ? INITIAL_CATALOG.find((c) => c.id === confirmRemoveMediaId)?.title ||
+      knownItemsMap[confirmRemoveMediaId]?.title ||
+      ''
+    : '';
+
+  const navDestinations = NAV_DESTINATIONS(watchlistEntries.length, currentUser?.role);
+
+  useEffect(() => {
+    let active = true;
+    const token = getStoredToken();
+    if (!token) {
+      setAuthChecking(false);
+      return undefined;
+    }
+    authApi
+      .me()
+      .then((res) => {
+        if (!active) return;
+        setCurrentUser(res.user);
+        setProfileInfo((prev) => ({
+          ...prev,
+          displayName: res.user.displayName || prev.displayName,
+          email: res.user.email || prev.email,
+        }));
+      })
+      .catch(() => {
+        if (!active) return;
+        setStoredToken('');
+        setCurrentUser(null);
+      })
+      .finally(() => {
+        if (active) setAuthChecking(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleAuthenticated = useCallback(
+    (user) => {
+      setCurrentUser(user);
+      setProfileInfo((prev) => ({
+        ...prev,
+        displayName: user.displayName || prev.displayName,
+        email: user.email || prev.email,
+      }));
+      setActiveTab('HOME');
+      notify(`Signed in as @${user.username} (${user.role})`);
+    },
+    [notify]
+  );
+
+  const handleLogout = useCallback(() => {
+    setStoredToken('');
+    setCurrentUser(null);
+    setActiveTab('HOME');
+    notify('Signed out');
+  }, [notify]);
 
   const selectTab = useCallback(
     (tabId) => {
+      if (tabId === 'ADMIN' && currentUser?.role !== 'admin') {
+        notify('Access denied: Admin role required');
+        return;
+      }
       setActiveTab(tabId);
       trackAnalyticsEvent('tab_selected', tabId);
     },
-    [trackAnalyticsEvent]
+    [currentUser?.role, notify, trackAnalyticsEvent]
   );
+
+  if (authChecking) {
+    return (
+      <div className="min-h-screen bg-[#09090b] text-zinc-200 flex items-center justify-center">
+        <div className="w-8 h-8 rounded-full border-2 border-zinc-700 border-t-[#e50914] animate-spin" />
+      </div>
+    );
+  }
+
+  if (!currentUser) {
+    return <LoginScreen onAuthenticated={handleAuthenticated} />;
+  }
 
   return (
     <div
@@ -615,12 +745,12 @@ function StreamlifyAppCore() {
         paddingTop: 'env(safe-area-inset-top, 0px)',
         paddingBottom: 'env(safe-area-inset-bottom, 0px)',
       }}
-      className="min-h-screen bg-[#0a0a0a] text-slate-100 flex flex-col lg:flex-row overflow-x-hidden font-sans"
+      className="min-h-screen bg-[#09090b] text-zinc-100 flex flex-col lg:flex-row overflow-x-hidden font-sans"
     >
       {/* WCAG 2.1 AA Skip-to-Content Link */}
       <a
-        href="#streamlify-main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[10005] focus:px-4 focus:py-2.5 focus:rounded-xl focus:bg-blue-600 focus:text-white focus:text-xs focus:font-extrabold"
+        href="#streamallfy-main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[10005] focus:px-4 focus:py-2.5 focus:rounded-xl focus:bg-white focus:text-black focus:text-xs focus:font-bold"
       >
         Skip to main content
       </a>
@@ -632,19 +762,24 @@ function StreamlifyAppCore() {
         onOpenLaunchHub={() => setIsLaunchHubOpen(true)}
         subMetrics={subMetrics}
         onGoProfile={() => setActiveTab('PROFILE')}
+        currentUser={currentUser}
+        onLogout={handleLogout}
       />
 
       {/* Main Content Shell */}
-      <div className="flex-1 lg:pl-56 flex flex-col min-w-0 pb-24 lg:pb-10">
+      <div className="flex-1 lg:pl-60 flex flex-col min-w-0 pb-24 lg:pb-12">
         <Header
           profileInfo={profileInfo}
+          currentUser={currentUser}
           subscribedProviders={subscribedProviders}
           onGoSearch={() => setActiveTab('SEARCH')}
           onGoProfile={() => setActiveTab('PROFILE')}
+          onGoAdmin={() => selectTab('ADMIN')}
+          onLogout={handleLogout}
         />
 
         {/* Active Screen Viewport */}
-        <main id="streamlify-main-content" className="flex-1 pt-0 max-w-screen-xl w-full mx-auto">
+        <main id="streamallfy-main-content" className="flex-1 pt-0 max-w-screen-xl w-full mx-auto">
           {activeTab === 'HOME' && (
             <HomeScreen
               availabilityMap={availabilityMap}
@@ -652,8 +787,6 @@ function StreamlifyAppCore() {
               linkedAccounts={linkedAccounts}
               watchlistIds={watchlistIds}
               favoriteGenres={favoriteGenres}
-              subscriptions={subscriptions}
-              subMetrics={subMetrics}
               onToggleWatchlist={handleToggleWatchlist}
               onOpenTitleDetail={handleOpenTitleDetail}
               onToggleSubscribedProvider={handleToggleSubscribedProvider}
@@ -684,6 +817,7 @@ function StreamlifyAppCore() {
               watchlistIds={watchlistIds}
               onToggleWatchlist={handleToggleWatchlist}
               onOpenTitleDetail={handleOpenTitleDetail}
+              onPlayDirect={handlePlayDirect}
             />
           )}
 
@@ -701,6 +835,8 @@ function StreamlifyAppCore() {
               onToggleItemCollection={handleToggleItemCollection}
               onRequestRemove={setConfirmRemoveMediaId}
               onGoSearch={() => setActiveTab('SEARCH')}
+              onPlayDirect={handlePlayDirect}
+              knownItemsMap={knownItemsMap}
             />
           )}
 
@@ -708,6 +844,16 @@ function StreamlifyAppCore() {
             <ProfileScreen
               profileInfo={profileInfo}
               setProfileInfo={setProfileInfo}
+              currentUser={currentUser}
+              onUserUpdated={(updatedUser) => {
+                setCurrentUser(updatedUser);
+                setProfileInfo((prev) => ({
+                  ...prev,
+                  displayName: updatedUser.displayName || prev.displayName,
+                  email: updatedUser.email || prev.email,
+                }));
+              }}
+              onLogout={handleLogout}
               favoriteGenres={favoriteGenres}
               setFavoriteGenres={setFavoriteGenres}
               subscriptions={subscriptions}
@@ -727,6 +873,27 @@ function StreamlifyAppCore() {
               hasTrackedSubscription={hasTrackedSubscription}
             />
           )}
+
+          {activeTab === 'ADMIN' &&
+            (currentUser.role === 'admin' ? (
+              <AdminScreen
+                currentUser={currentUser}
+                onCurrentUserUpdated={(updatedUser) => {
+                  setCurrentUser(updatedUser);
+                  setProfileInfo((prev) => ({
+                    ...prev,
+                    displayName: updatedUser.displayName || prev.displayName,
+                    email: updatedUser.email || prev.email,
+                  }));
+                }}
+                notify={notify}
+              />
+            ) : (
+              <div className="p-8 m-6 rounded-2xl bg-[#121216] border border-rose-500/35 text-center space-y-2">
+                <h2 className="text-base font-bold text-white">Access Denied</h2>
+                <p className="text-xs text-zinc-400">Administrator privileges are required to view this tab.</p>
+              </div>
+            ))}
         </main>
       </div>
 
@@ -771,6 +938,7 @@ function StreamlifyAppCore() {
 
       <ConfirmRemoveModal
         mediaId={confirmRemoveMediaId}
+        title={confirmRemoveTitle}
         onConfirm={() => {
           handleToggleWatchlist(confirmRemoveMediaId);
           setConfirmRemoveMediaId(null);
@@ -790,9 +958,10 @@ function StreamlifyAppCore() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-20 lg:bottom-6 right-4 z-[10004] px-4 py-2.5 rounded-xl bg-slate-900 border border-sky-500/50 text-xs font-bold text-white shadow-2xl"
+          className="fixed bottom-20 lg:bottom-6 right-4 z-[10004] inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#18181d]/95 backdrop-blur-xl border border-white/15 text-xs font-semibold text-white shadow-2xl animate-slide-up"
         >
-          {toastMsg}
+          <span className="w-2 h-2 rounded-full bg-emerald-400" />
+          <span>{toastMsg}</span>
         </div>
       )}
     </div>
